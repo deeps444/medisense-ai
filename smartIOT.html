@@ -1,0 +1,3323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MediSense AI — Early Disease Detection</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Lora:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --navy: #0a1f44;
+    --navy-mid: #1a3a6b;
+    --blue: #1d6fd8;
+    --blue-light: #4a90e2;
+    --sky: #e8f2fd;
+    --sky2: #f0f6ff;
+    --white: #ffffff;
+    --off-white: #f7f9fc;
+    --border: #dde5ef;
+    --border-strong: #b8c8de;
+    --text: #1a2640;
+    --text-mid: #4a5c78;
+    --text-muted: #7a8fa8;
+    --success: #0f9e6e;
+    --success-bg: #e6f7f2;
+    --warn: #e07b00;
+    --warn-bg: #fff5e6;
+    --danger: #cc2936;
+    --danger-bg: #fdf0f1;
+    --shadow-sm: 0 1px 4px rgba(10,31,68,0.07);
+    --shadow: 0 4px 16px rgba(10,31,68,0.1);
+    --shadow-lg: 0 12px 40px rgba(10,31,68,0.16);
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    background: var(--off-white);
+    color: var(--text);
+    min-height: 100vh;
+    font-size: 15px;
+    line-height: 1.6;
+  }
+
+  /* ===================== PAGE SYSTEM ===================== */
+  .page { display: none; }
+  .page.active { display: block; animation: fadeIn 0.35s ease; }
+
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* ===================== NAV ===================== */
+  nav {
+    background: var(--white);
+    border-bottom: 1px solid var(--border);
+    padding: 0 48px;
+    height: 66px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 200;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .nav-left { display: flex; align-items: center; gap: 36px; }
+
+  .logo {
+    display: flex; align-items: center; gap: 10px;
+    text-decoration: none; cursor: pointer;
+  }
+
+  .logo-icon {
+    width: 36px; height: 36px;
+    background: var(--blue); border-radius: 9px;
+    display: flex; align-items: center; justify-content: center;
+    color: white; font-size: 1.1rem;
+  }
+
+  .logo-text { font-size: 1.1rem; font-weight: 700; color: var(--navy); }
+  .logo-text span { color: var(--blue); }
+
+  .nav-links { display: flex; gap: 2px; list-style: none; }
+
+  .nav-links a {
+    text-decoration: none; color: var(--text-mid);
+    font-size: 0.88rem; font-weight: 500;
+    padding: 6px 14px; border-radius: 6px; transition: all 0.2s;
+  }
+
+  .nav-links a:hover { background: var(--sky2); color: var(--blue); }
+
+  .nav-right { display: flex; align-items: center; gap: 10px; }
+
+  /* User avatar (shown when logged in) */
+  .user-avatar {
+    display: none;
+    align-items: center; gap: 10px; cursor: pointer;
+    padding: 6px 12px; border-radius: 8px;
+    border: 1px solid var(--border); background: white;
+    transition: all 0.2s;
+  }
+
+  .user-avatar:hover { border-color: var(--blue); background: var(--sky2); }
+
+  .avatar-circle {
+    width: 32px; height: 32px; border-radius: 50%;
+    background: var(--blue); color: white;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.78rem; font-weight: 700;
+  }
+
+  .avatar-name { font-size: 0.85rem; font-weight: 600; color: var(--navy); }
+
+  .btn-ghost {
+    padding: 8px 18px; border-radius: 8px;
+    border: 1px solid var(--border-strong); background: white;
+    color: var(--text); font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 0.85rem; font-weight: 600; cursor: pointer; transition: all 0.2s;
+  }
+
+  .btn-ghost:hover { border-color: var(--blue); color: var(--blue); }
+
+  .btn-primary {
+    padding: 8px 18px; border-radius: 8px; border: none;
+    background: var(--blue); color: white;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 0.85rem; font-weight: 600; cursor: pointer; transition: all 0.2s;
+  }
+
+  .btn-primary:hover { background: var(--navy-mid); box-shadow: 0 4px 12px rgba(29,111,216,0.3); }
+
+  .btn-logout {
+    padding: 7px 14px; border-radius: 7px;
+    border: 1px solid #ffcdd0; background: var(--danger-bg);
+    color: var(--danger); font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 0.82rem; font-weight: 600; cursor: pointer; transition: all 0.2s;
+    display: none;
+  }
+
+  .btn-logout:hover { background: #fce4e6; }
+
+  /* ===================== AUTH PAGES ===================== */
+  .auth-page {
+    min-height: calc(100vh - 66px);
+    display: flex; align-items: center; justify-content: center;
+    background: linear-gradient(135deg, var(--sky2) 0%, var(--off-white) 100%);
+    padding: 40px 20px;
+  }
+
+  .auth-container {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    max-width: 900px; width: 100%;
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    box-shadow: var(--shadow-lg);
+    overflow: hidden;
+  }
+
+  .auth-left {
+    background: linear-gradient(145deg, var(--navy) 0%, var(--navy-mid) 70%, #1a5095 100%);
+    padding: 48px 40px;
+    display: flex; flex-direction: column; justify-content: space-between;
+    position: relative; overflow: hidden;
+  }
+
+  .auth-left::before {
+    content: '';
+    position: absolute; top: -60px; right: -60px;
+    width: 280px; height: 280px;
+    background: radial-gradient(circle, rgba(29,111,216,0.35) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .auth-left::after {
+    content: '';
+    position: absolute; bottom: -40px; left: -40px;
+    width: 200px; height: 200px;
+    background: radial-gradient(circle, rgba(255,255,255,0.05) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .auth-brand { position: relative; z-index: 1; }
+
+  .auth-brand .logo-text { color: white; font-size: 1.2rem; }
+  .auth-brand .logo-text span { color: #6ab4ff; }
+
+  .auth-tagline {
+    font-family: 'Lora', serif;
+    font-size: 1.55rem; font-weight: 600;
+    color: white; line-height: 1.4;
+    margin-top: 32px;
+    position: relative; z-index: 1;
+  }
+
+  .auth-tagline span { color: #6ab4ff; }
+
+  .auth-features { position: relative; z-index: 1; margin-top: 32px; }
+
+  .auth-feat {
+    display: flex; align-items: center; gap: 12px;
+    margin-bottom: 14px;
+  }
+
+  .auth-feat-icon {
+    width: 32px; height: 32px;
+    background: rgba(255,255,255,0.1); border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.95rem; flex-shrink: 0;
+  }
+
+  .auth-feat-text { font-size: 0.85rem; color: rgba(255,255,255,0.75); line-height: 1.4; }
+  .auth-feat-text strong { color: white; display: block; font-size: 0.88rem; }
+
+  .auth-trust {
+    display: flex; gap: 16px; position: relative; z-index: 1; margin-top: 32px;
+  }
+
+  .auth-trust-badge {
+    display: flex; align-items: center; gap: 6px;
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 8px; padding: 8px 12px;
+    font-size: 0.72rem; color: rgba(255,255,255,0.7); font-weight: 500;
+  }
+
+  /* AUTH RIGHT */
+  .auth-right { padding: 48px 44px; }
+
+  .auth-title {
+    font-family: 'Lora', serif;
+    font-size: 1.65rem; font-weight: 600;
+    color: var(--navy); margin-bottom: 6px;
+  }
+
+  .auth-subtitle { font-size: 0.88rem; color: var(--text-muted); margin-bottom: 32px; }
+
+  .auth-form { display: flex; flex-direction: column; gap: 16px; }
+
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+  .fgroup label {
+    display: block; font-size: 0.78rem; font-weight: 600;
+    color: var(--text-mid); margin-bottom: 5px;
+  }
+
+  .fgroup .input-wrap { position: relative; }
+
+  .fgroup .input-wrap svg {
+    position: absolute; left: 12px; top: 50%;
+    transform: translateY(-50%); color: var(--text-muted); pointer-events: none;
+  }
+
+  .fgroup input {
+    width: 100%; padding: 11px 14px 11px 38px;
+    border: 1px solid var(--border-strong); border-radius: 9px;
+    background: white; font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 0.9rem; color: var(--text); outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+
+  .fgroup input:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(29,111,216,0.1); }
+  .fgroup input::placeholder { color: var(--text-muted); }
+  .fgroup input.error { border-color: var(--danger); box-shadow: 0 0 0 3px rgba(204,41,54,0.1); }
+
+  .fgroup .err-msg { font-size: 0.73rem; color: var(--danger); margin-top: 4px; display: none; }
+  .fgroup .err-msg.show { display: block; }
+
+  /* Password toggle */
+  .pw-toggle {
+    position: absolute; right: 12px; top: 50%;
+    transform: translateY(-50%); background: none; border: none;
+    cursor: pointer; color: var(--text-muted); padding: 0;
+    display: flex; align-items: center;
+  }
+
+  .pw-toggle:hover { color: var(--blue); }
+
+  .fgroup input.has-toggle { padding-right: 40px; }
+
+  /* Remember / Forgot row */
+  .auth-row {
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 0.82rem;
+  }
+
+  .check-label { display: flex; align-items: center; gap: 7px; cursor: pointer; color: var(--text-mid); }
+
+  .check-label input[type="checkbox"] {
+    width: 15px; height: 15px; accent-color: var(--blue);
+    padding: 0; border-radius: 3px;
+  }
+
+  .forgot-link { color: var(--blue); text-decoration: none; font-weight: 500; }
+  .forgot-link:hover { text-decoration: underline; }
+
+  /* Divider */
+  .auth-divider {
+    display: flex; align-items: center; gap: 12px;
+    font-size: 0.78rem; color: var(--text-muted);
+  }
+  .auth-divider::before, .auth-divider::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+  /* Social buttons */
+  .social-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+  .social-btn {
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    padding: 10px 16px; border-radius: 9px;
+    border: 1px solid var(--border-strong); background: white;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 0.83rem; font-weight: 600; color: var(--text);
+    cursor: pointer; transition: all 0.2s;
+  }
+
+  .social-btn:hover { border-color: var(--blue); background: var(--sky2); }
+
+  .btn-submit {
+    width: 100%; padding: 13px; border-radius: 10px; border: none;
+    background: var(--blue); color: white;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 0.95rem; font-weight: 700; cursor: pointer;
+    transition: all 0.2s; display: flex; align-items: center; justify-content: center; gap: 8px;
+  }
+
+  .btn-submit:hover { background: var(--navy-mid); box-shadow: 0 6px 20px rgba(29,111,216,0.3); transform: translateY(-1px); }
+  .btn-submit:active { transform: translateY(0); }
+
+  .auth-switch {
+    text-align: center; font-size: 0.83rem; color: var(--text-muted);
+    margin-top: 4px;
+  }
+
+  .auth-switch a { color: var(--blue); font-weight: 600; text-decoration: none; cursor: pointer; }
+  .auth-switch a:hover { text-decoration: underline; }
+
+  /* Success toast */
+  .toast {
+    position: fixed; top: 80px; right: 24px;
+    background: white; border: 1px solid var(--border);
+    border-left: 4px solid var(--success);
+    border-radius: 10px; padding: 14px 18px;
+    box-shadow: var(--shadow-lg);
+    display: flex; align-items: center; gap: 10px;
+    z-index: 999; font-size: 0.85rem; font-weight: 500;
+    transform: translateX(120%); transition: transform 0.35s cubic-bezier(0.34,1.56,0.64,1);
+    max-width: 320px;
+  }
+
+  .toast.show { transform: translateX(0); }
+  .toast-icon { font-size: 1.1rem; }
+  .toast-text strong { display: block; color: var(--navy); }
+  .toast-text span { color: var(--text-muted); font-size: 0.78rem; }
+
+  /* ===================== MAIN APP PAGE ===================== */
+  nav { display: flex; }
+
+  .hero-banner {
+    background: linear-gradient(135deg, var(--navy) 0%, var(--navy-mid) 60%, #1a5095 100%);
+    padding: 56px 48px;
+    position: relative; overflow: hidden;
+  }
+
+  .hero-banner::before {
+    content: ''; position: absolute; top: -80px; right: -80px;
+    width: 400px; height: 400px;
+    background: radial-gradient(circle, rgba(29,111,216,0.3) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .hero-inner {
+    max-width: 1100px; margin: 0 auto;
+    position: relative; z-index: 1;
+    display: grid; grid-template-columns: 1fr auto;
+    align-items: center; gap: 48px;
+  }
+
+  .hero-tag {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.18);
+    color: rgba(255,255,255,0.9); padding: 5px 14px; border-radius: 100px;
+    font-size: 0.78rem; font-weight: 600; letter-spacing: 0.04em;
+    text-transform: uppercase; margin-bottom: 18px;
+  }
+
+  .hero-tag-dot {
+    width: 6px; height: 6px; background: #4affc4;
+    border-radius: 50%; animation: blink 2s infinite;
+  }
+
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+  .hero-banner h1 {
+    font-family: 'Lora', serif;
+    font-size: clamp(1.8rem, 3vw, 2.6rem); font-weight: 600;
+    color: white; line-height: 1.25; margin-bottom: 14px;
+  }
+
+  .hero-banner p { color: rgba(255,255,255,0.7); font-size: 0.98rem; max-width: 460px; line-height: 1.7; }
+
+  .hero-stats-row { display: flex; gap: 28px; margin-top: 30px; align-items: center; }
+  .hero-stat { display: flex; flex-direction: column; gap: 2px; }
+  .hero-stat-num { font-size: 1.5rem; font-weight: 800; color: white; line-height: 1; }
+  .hero-stat-label { font-size: 0.7rem; color: rgba(255,255,255,0.5); font-weight: 500; }
+  .hero-divider { width: 1px; height: 32px; background: rgba(255,255,255,0.15); }
+
+  .hero-badges { display: flex; flex-direction: column; gap: 10px; flex-shrink: 0; }
+
+  .trust-badge {
+    background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 12px; padding: 12px 16px;
+    display: flex; align-items: center; gap: 12px; min-width: 210px;
+  }
+
+  .trust-icon {
+    width: 32px; height: 32px; background: rgba(255,255,255,0.1);
+    border-radius: 8px; display: flex; align-items: center; justify-content: center;
+    font-size: 0.95rem; flex-shrink: 0;
+  }
+
+  .trust-text strong { display: block; font-size: 0.82rem; color: white; font-weight: 600; }
+  .trust-text span { font-size: 0.7rem; color: rgba(255,255,255,0.5); }
+
+  .page-body { max-width: 1100px; margin: 0 auto; padding: 28px 48px 80px; }
+
+  .breadcrumb {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 0.8rem; color: var(--text-muted); margin-bottom: 20px;
+  }
+  .breadcrumb a { color: var(--blue); text-decoration: none; }
+  .breadcrumb a:hover { text-decoration: underline; }
+
+  .card { background: var(--white); border: 1px solid var(--border); border-radius: 14px; box-shadow: var(--shadow-sm); overflow: hidden; }
+
+  .card-header {
+    padding: 18px 26px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+
+  .card-header-left { display: flex; align-items: center; gap: 12px; }
+
+  .card-icon {
+    width: 38px; height: 38px; background: var(--sky); border-radius: 10px;
+    display: flex; align-items: center; justify-content: center; font-size: 1rem;
+  }
+
+  .card-title { font-size: 0.97rem; font-weight: 700; color: var(--navy); }
+  .card-subtitle { font-size: 0.76rem; color: var(--text-muted); margin-top: 1px; }
+
+  .progress-steps { display: flex; align-items: center; gap: 4px; }
+
+  .pstep { display: flex; align-items: center; gap: 5px; font-size: 0.76rem; font-weight: 600; color: var(--text-muted); }
+
+  .pstep-num {
+    width: 24px; height: 24px; border-radius: 50%;
+    border: 2px solid var(--border-strong);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.7rem; font-weight: 700; transition: all 0.3s;
+  }
+
+  .pstep.active .pstep-num { background: var(--blue); border-color: var(--blue); color: white; }
+  .pstep.done .pstep-num { background: var(--success); border-color: var(--success); color: white; }
+  .pstep-line { width: 18px; height: 2px; background: var(--border); border-radius: 1px; }
+
+  .app-body { display: grid; grid-template-columns: 1fr 290px; }
+  .app-main { padding: 24px 26px; border-right: 1px solid var(--border); }
+  .app-sidebar { padding: 20px 18px; background: var(--off-white); }
+
+  .field-label {
+    font-size: 0.7rem; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.08em; color: var(--navy); margin-bottom: 9px;
+    display: flex; align-items: center; gap: 8px;
+  }
+
+  .field-label::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+  .sym-row { display: flex; gap: 10px; margin-bottom: 11px; }
+
+  .input-wrap { flex: 1; position: relative; }
+
+  .input-wrap svg {
+    position: absolute; left: 12px; top: 50%;
+    transform: translateY(-50%); color: var(--text-muted); pointer-events: none;
+  }
+
+  .sym-row input {
+    width: 100%; padding: 11px 14px 11px 36px;
+    border: 1px solid var(--border-strong); border-radius: 9px;
+    background: white; font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 0.9rem; color: var(--text); outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+
+  .sym-row input:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(29,111,216,0.1); }
+  .sym-row input::placeholder { color: var(--text-muted); }
+
+  .btn-add-sym {
+    padding: 11px 16px; border-radius: 9px; border: none;
+    background: var(--navy); color: white;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 0.83rem; font-weight: 600; cursor: pointer;
+    transition: background 0.2s; white-space: nowrap;
+  }
+
+  .btn-add-sym:hover { background: var(--navy-mid); }
+
+  .tags-area {
+    display: flex; flex-wrap: wrap; gap: 6px;
+    min-height: 36px; margin-bottom: 20px;
+    padding: 8px 10px;
+    border: 1px dashed var(--border-strong);
+    border-radius: 9px; background: var(--sky2); align-items: center;
+  }
+
+  .tags-empty { font-size: 0.79rem; color: var(--text-muted); font-style: italic; }
+
+  .sym-tag {
+    display: inline-flex; align-items: center; gap: 5px;
+    background: white; border: 1px solid var(--blue-light);
+    color: var(--blue); padding: 4px 10px; border-radius: 6px;
+    font-size: 0.79rem; font-weight: 600; animation: popIn 0.18s ease;
+  }
+
+  @keyframes popIn { from{opacity:0;transform:scale(0.85)} to{opacity:1;transform:scale(1)} }
+
+  .sym-remove {
+    background: none; border: none; color: var(--blue-light);
+    cursor: pointer; font-size: 1rem; line-height: 1; padding: 0; transition: color 0.15s;
+  }
+
+  .sym-remove:hover { color: var(--danger); }
+
+  .quick-grid { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 22px; }
+
+  .qchip {
+    padding: 5px 11px; border-radius: 6px; border: 1px solid var(--border-strong);
+    background: white; color: var(--text-mid);
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 0.77rem; font-weight: 500; cursor: pointer; transition: all 0.15s;
+  }
+
+  .qchip:hover { border-color: var(--blue); color: var(--blue); background: var(--sky2); }
+
+  .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 22px; }
+
+  .fgroup label { display: block; font-size: 0.77rem; font-weight: 600; color: var(--text-mid); margin-bottom: 4px; }
+
+  .fgroup select, .fgroup input[type="text"] {
+    width: 100%; padding: 10px 12px;
+    border: 1px solid var(--border-strong); border-radius: 8px;
+    background: white; font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 0.87rem; color: var(--text); outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s; appearance: none;
+  }
+
+  .fgroup select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%237a8fa8' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 12px center; padding-right: 32px;
+  }
+
+  .fgroup select:focus, .fgroup input[type="text"]:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(29,111,216,0.1); }
+
+  .btn-analyze {
+    width: 100%; padding: 13px; border-radius: 10px; border: none;
+    background: var(--blue); color: white;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 0.93rem; font-weight: 700; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    transition: all 0.2s;
+  }
+
+  .btn-analyze:hover { background: var(--navy-mid); box-shadow: 0 6px 20px rgba(29,111,216,0.3); transform: translateY(-1px); }
+  .btn-analyze:active { transform: translateY(0); }
+
+  .scard { background: white; border: 1px solid var(--border); border-radius: 10px; padding: 14px 15px; margin-bottom: 11px; }
+  .scard h3 { font-size: 0.75rem; font-weight: 700; color: var(--navy); margin-bottom: 10px; text-transform: uppercase; letter-spacing: 0.06em; }
+
+  .bmap-wrap { text-align: center; }
+  .body-svg { width: 65px; height: 135px; }
+  .barea { cursor: pointer; fill: var(--sky); stroke: var(--border-strong); stroke-width: 1; transition: all 0.15s; }
+  .barea:hover { fill: #c2d9f3; stroke: var(--blue); }
+  .barea.sel { fill: #a8c8ed; stroke: var(--blue); }
+  .bmap-note { font-size: 0.68rem; color: var(--text-muted); margin-top: 6px; }
+
+  .sev-row { display: grid; grid-template-columns: repeat(3,1fr); gap: 5px; }
+
+  .sev-btn {
+    padding: 8px 4px; border-radius: 7px; border: 1px solid var(--border-strong);
+    background: white; cursor: pointer; font-size: 0.72rem; font-weight: 600;
+    color: var(--text-muted); text-align: center; transition: all 0.15s;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+  }
+
+  .sev-btn:hover { border-color: var(--blue); color: var(--blue); }
+  .sev-btn.a-mild { background: var(--success-bg); border-color: var(--success); color: var(--success); }
+  .sev-btn.a-mod { background: var(--warn-bg); border-color: var(--warn); color: var(--warn); }
+  .sev-btn.a-sev { background: var(--danger-bg); border-color: var(--danger); color: var(--danger); }
+
+  .dur-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+
+  .dur-btn {
+    padding: 8px; border-radius: 7px; border: 1px solid var(--border-strong);
+    background: white; cursor: pointer; font-size: 0.72rem; font-weight: 500;
+    color: var(--text-mid); text-align: center; transition: all 0.15s;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+  }
+
+  .dur-btn:hover, .dur-btn.active { border-color: var(--blue); color: var(--blue); background: var(--sky2); }
+
+  .disc-box {
+    background: #fffbe6; border: 1px solid #ffe58f;
+    border-radius: 8px; padding: 11px 12px;
+    font-size: 0.72rem; color: #7a5f00; line-height: 1.6;
+  }
+
+  .disc-box strong { display: flex; align-items: center; gap: 4px; font-size: 0.74rem; color: #a07700; margin-bottom: 3px; }
+
+  /* RESULTS */
+  .results-wrap { display: none; border-top: 1px solid var(--border); padding: 26px; background: var(--sky2); }
+  .results-wrap.visible { display: block; animation: fadeIn 0.4s ease; }
+
+  .results-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; flex-wrap: wrap; gap: 12px; }
+  .results-top h2 { font-family: 'Lora', serif; font-size: 1.25rem; font-weight: 600; color: var(--navy); }
+
+  .conf-badge {
+    display: flex; align-items: center; gap: 5px;
+    background: var(--success-bg); border: 1px solid rgba(15,158,110,0.25);
+    color: var(--success); padding: 6px 14px; border-radius: 100px;
+    font-size: 0.78rem; font-weight: 600;
+  }
+
+  .alert-bar {
+    display: flex; align-items: flex-start; gap: 12px;
+    background: var(--danger-bg); border: 1px solid rgba(204,41,54,0.2);
+    border-radius: 10px; padding: 13px 16px; margin-bottom: 18px;
+    font-size: 0.79rem; color: #8b1520; line-height: 1.6;
+  }
+
+  .alert-bar strong { display: block; font-size: 0.82rem; margin-bottom: 2px; }
+
+  .rcards { display: grid; grid-template-columns: repeat(3,1fr); gap: 13px; margin-bottom: 20px; }
+
+  .rcard {
+    background: white; border: 1px solid var(--border); border-radius: 12px;
+    padding: 17px; transition: box-shadow 0.2s, transform 0.2s;
+  }
+
+  .rcard:hover { box-shadow: var(--shadow); transform: translateY(-2px); }
+
+  .rcard-top { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 10px; }
+  .rcard-name { font-size: 0.91rem; font-weight: 700; color: var(--navy); line-height: 1.3; }
+
+  .rcard-pct { font-size: 0.81rem; font-weight: 800; padding: 3px 8px; border-radius: 6px; flex-shrink: 0; margin-left: 8px; }
+
+  .rcard.lvl-h .rcard-pct { background: var(--danger-bg); color: var(--danger); }
+  .rcard.lvl-m .rcard-pct { background: var(--warn-bg); color: var(--warn); }
+  .rcard.lvl-l .rcard-pct { background: var(--success-bg); color: var(--success); }
+
+  .rbar-bg { height: 4px; background: var(--border); border-radius: 3px; margin-bottom: 11px; overflow: hidden; }
+  .rbar-fill { height: 100%; border-radius: 3px; transition: width 1.2s cubic-bezier(0.4,0,0.2,1); }
+
+  .rcard.lvl-h .rbar-fill { background: var(--danger); }
+  .rcard.lvl-m .rbar-fill { background: var(--warn); }
+  .rcard.lvl-l .rbar-fill { background: var(--success); }
+
+  .rcard-syms { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 9px; }
+  .rsym { font-size: 0.68rem; background: var(--sky2); border: 1px solid var(--border); color: var(--text-mid); border-radius: 4px; padding: 2px 6px; }
+  .rcard-desc { font-size: 0.76rem; color: var(--text-muted); line-height: 1.6; margin-bottom: 9px; }
+  .rcard-link { font-size: 0.76rem; color: var(--blue); font-weight: 600; text-decoration: none; }
+  .rcard-link:hover { text-decoration: underline; }
+
+  .next-box { background: white; border: 1px solid var(--border); border-radius: 12px; padding: 20px 22px; }
+  .next-header { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; }
+  .next-header h3 { font-size: 0.91rem; font-weight: 700; color: var(--navy); }
+  .nsteps { display: flex; flex-direction: column; gap: 13px; }
+  .nstep { display: flex; gap: 13px; align-items: flex-start; padding-bottom: 13px; border-bottom: 1px solid var(--border); }
+  .nstep:last-child { border-bottom: none; padding-bottom: 0; }
+  .nstep-num {
+    width: 28px; height: 28px; border-radius: 50%;
+    background: var(--sky); border: 2px solid var(--blue-light); color: var(--blue);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.75rem; font-weight: 800; flex-shrink: 0; margin-top: 1px;
+  }
+  .nstep-body strong { display: block; font-size: 0.85rem; color: var(--navy); font-weight: 700; margin-bottom: 2px; }
+  .nstep-body span { font-size: 0.78rem; color: var(--text-muted); line-height: 1.5; }
+
+  /* LOADING */
+  .loading-overlay {
+    display: none; position: absolute; inset: 0;
+    background: rgba(247,249,252,0.92); backdrop-filter: blur(6px);
+    border-radius: 14px; z-index: 10;
+    align-items: center; justify-content: center; flex-direction: column; gap: 14px;
+  }
+
+  .loading-overlay.show { display: flex; }
+
+  .spin-ring {
+    width: 48px; height: 48px; border-radius: 50%;
+    border: 3px solid var(--border); border-top-color: var(--blue);
+    animation: spin 0.75s linear infinite;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .load-label { font-size: 0.91rem; font-weight: 700; color: var(--navy); }
+  .load-sub { font-size: 0.77rem; color: var(--text-muted); }
+
+  footer {
+    background: var(--navy); padding: 32px 48px; margin-top: 40px;
+  }
+
+  .footer-inner {
+    max-width: 1100px; margin: 0 auto;
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 20px;
+  }
+
+  .footer-logo-text { font-size: 1rem; font-weight: 700; color: white; }
+  .footer-logo-text span { color: #6ab4ff; }
+  .footer-copy { font-size: 0.73rem; color: rgba(255,255,255,0.35); margin-top: 4px; }
+
+  .footer-links { display: flex; gap: 20px; list-style: none; }
+  .footer-links a { font-size: 0.77rem; color: rgba(255,255,255,0.42); text-decoration: none; transition: color 0.2s; }
+  .footer-links a:hover { color: rgba(255,255,255,0.8); }
+
+  /* Password strength bar */
+  .pw-strength { margin-top: 6px; }
+  .pw-strength-bar { height: 3px; background: var(--border); border-radius: 2px; overflow: hidden; margin-bottom: 3px; }
+  .pw-strength-fill { height: 100%; border-radius: 2px; width: 0%; transition: width 0.3s, background 0.3s; }
+  .pw-strength-label { font-size: 0.7rem; color: var(--text-muted); }
+
+  /* Terms checkbox */
+  .terms-check { display: flex; align-items: flex-start; gap: 8px; font-size: 0.8rem; color: var(--text-mid); }
+  .terms-check input { margin-top: 2px; accent-color: var(--blue); flex-shrink: 0; }
+  .terms-check a { color: var(--blue); text-decoration: none; }
+  .terms-check a:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+
+<!-- ===================== TOAST ===================== -->
+<div class="toast" id="toast">
+  <div class="toast-icon" id="toastIcon">✅</div>
+  <div class="toast-text">
+    <strong id="toastTitle">Success!</strong>
+    <span id="toastMsg">Action completed.</span>
+  </div>
+</div>
+
+<!-- ===================== NAV ===================== -->
+<nav id="mainNav">
+  <div class="nav-left">
+    <a class="logo" onclick="goHome()">
+      <div class="logo-icon">🩺</div>
+      <span class="logo-text">Medi<span>Sense</span> AI</span>
+    </a>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="#">Symptom Checker</a></li>
+      <li><a href="#" onclick="goTo('disease')">Disease Library</a></li>
+      <li><a href="#" onclick="goTo('doctor')">Find a Doctor</a></li>
+      <li><a href="#">About</a></li>
+    </ul>
+  </div>
+  <div class="nav-right">
+    <div class="user-avatar" id="userAvatar" onclick="goHome()">
+      <div class="avatar-circle" id="avatarInitials">JD</div>
+      <span class="avatar-name" id="avatarName">John Doe</span>
+    </div>
+    <button class="btn-ghost" id="btnSignIn" onclick="goTo('signin')">Sign In</button>
+    <button class="btn-primary" id="btnRegister" onclick="goTo('register')">Create Free Account</button>
+    <button class="btn-logout" id="btnLogout" onclick="logout()">Sign Out</button>
+  </div>
+</nav>
+
+<!-- ===================== PAGE: HOME / APP ===================== -->
+<div class="page" id="page-home">
+
+  <div class="hero-banner">
+    <div class="hero-inner">
+      <div>
+        <div class="hero-tag"><span class="hero-tag-dot"></span> AI-Powered Medical Analysis</div>
+        <h1>Early Disease Detection<br>Powered by Artificial Intelligence</h1>
+        <p>Describe your symptoms and receive an intelligent health assessment. MediSense guides you toward the right care — quickly and accurately.</p>
+        <div class="hero-stats-row">
+          <div class="hero-stat"><span class="hero-stat-num">200+</span><span class="hero-stat-label">Conditions Covered</span></div>
+          <div class="hero-divider"></div>
+          <div class="hero-stat"><span class="hero-stat-num">94%</span><span class="hero-stat-label">Detection Accuracy</span></div>
+          <div class="hero-divider"></div>
+          <div class="hero-stat"><span class="hero-stat-num">2M+</span><span class="hero-stat-label">Analyses Completed</span></div>
+        </div>
+      </div>
+      <div class="hero-badges">
+        <div class="trust-badge"><div class="trust-icon">🔒</div><div class="trust-text"><strong>HIPAA Compliant</strong><span>Your data is private &amp; secure</span></div></div>
+        <div class="trust-badge"><div class="trust-icon">🏥</div><div class="trust-text"><strong>Clinically Validated</strong><span>Reviewed by medical experts</span></div></div>
+        <div class="trust-badge"><div class="trust-icon">⚡</div><div class="trust-text"><strong>Results in 30 Seconds</strong><span>Instant AI-powered analysis</span></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="page-body">
+    <div class="breadcrumb">
+      <a href="#">Home</a> <span>›</span>
+      <a href="#">Tools</a> <span>›</span>
+      <span>Symptom Checker</span>
+    </div>
+
+    <div class="card" style="position:relative;">
+
+      <div class="loading-overlay" id="loadingOverlay">
+        <div class="spin-ring"></div>
+        <div class="load-label">Analyzing your symptoms…</div>
+        <div class="load-sub">Cross-referencing 200+ medical conditions</div>
+      </div>
+
+      <div class="card-header">
+        <div class="card-header-left">
+          <div class="card-icon">🔬</div>
+          <div>
+            <div class="card-title">Symptom Checker</div>
+            <div class="card-subtitle">AI-powered analysis — for informational purposes only</div>
+          </div>
+        </div>
+        <div class="progress-steps">
+          <div class="pstep active" id="ps1"><div class="pstep-num" id="psn1">1</div><span>Symptoms</span></div>
+          <div class="pstep-line"></div>
+          <div class="pstep" id="ps2"><div class="pstep-num" id="psn2">2</div><span>Details</span></div>
+          <div class="pstep-line"></div>
+          <div class="pstep" id="ps3"><div class="pstep-num" id="psn3">3</div><span>Results</span></div>
+        </div>
+      </div>
+
+      <div class="app-body">
+        <div class="app-main">
+          <div class="field-label">Enter Your Symptoms</div>
+          <div class="sym-row">
+            <div class="input-wrap">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <input type="text" id="symptomInput" placeholder="Type a symptom (e.g. headache, chest pain…)" />
+            </div>
+            <button class="btn-add-sym" onclick="addSymptom()">Add Symptom</button>
+          </div>
+          <div class="tags-area" id="tagsArea"><span class="tags-empty">Your selected symptoms will appear here</span></div>
+
+          <div class="field-label">Common Symptoms</div>
+          <div class="quick-grid">
+            <button class="qchip" onclick="addQuick('Fever')">🌡 Fever</button>
+            <button class="qchip" onclick="addQuick('Headache')">🤯 Headache</button>
+            <button class="qchip" onclick="addQuick('Fatigue')">😴 Fatigue</button>
+            <button class="qchip" onclick="addQuick('Cough')">🫁 Cough</button>
+            <button class="qchip" onclick="addQuick('Sore Throat')">😮‍💨 Sore Throat</button>
+            <button class="qchip" onclick="addQuick('Nausea')">🤢 Nausea</button>
+            <button class="qchip" onclick="addQuick('Chest Pain')">💔 Chest Pain</button>
+            <button class="qchip" onclick="addQuick('Shortness of Breath')">😮 Shortness of Breath</button>
+            <button class="qchip" onclick="addQuick('Dizziness')">🌀 Dizziness</button>
+            <button class="qchip" onclick="addQuick('Body Aches')">🦴 Body Aches</button>
+            <button class="qchip" onclick="addQuick('Runny Nose')">🤧 Runny Nose</button>
+            <button class="qchip" onclick="addQuick('Loss of Appetite')">🍽 Loss of Appetite</button>
+          </div>
+
+          <div class="field-label">Patient Information</div>
+          <div class="info-grid">
+            <div class="fgroup"><label>Age Range</label><select><option>Under 18</option><option>18–25</option><option>26–35</option><option>36–45</option><option selected>46–55</option><option>56–65</option><option>65+</option></select></div>
+            <div class="fgroup"><label>Biological Sex</label><select><option>Male</option><option>Female</option><option>Prefer not to say</option></select></div>
+            <div class="fgroup"><label>Pre-existing Conditions</label><input type="text" placeholder="e.g. Diabetes, Hypertension" /></div>
+            <div class="fgroup"><label>Current Medications</label><input type="text" placeholder="e.g. Metformin, Aspirin" /></div>
+          </div>
+
+          <button class="btn-analyze" onclick="runAnalysis()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+            Run AI Analysis
+          </button>
+        </div>
+
+        <div class="app-sidebar">
+          <div class="scard">
+            <h3>Pain Location</h3>
+            <div class="bmap-wrap">
+              <svg class="body-svg" viewBox="0 0 68 140">
+                <ellipse class="barea" id="ba-head" cx="34" cy="12" rx="12" ry="11" onclick="toggleB('ba-head')"/>
+                <rect class="barea" id="ba-neck" x="28" y="22" width="16" height="9" rx="3" onclick="toggleB('ba-neck')"/>
+                <rect class="barea" id="ba-chest" x="16" y="31" width="36" height="27" rx="5" onclick="toggleB('ba-chest')"/>
+                <rect class="barea" id="ba-abdomen" x="18" y="60" width="32" height="21" rx="5" onclick="toggleB('ba-abdomen')"/>
+                <rect class="barea" id="ba-larm" x="4" y="32" width="10" height="36" rx="5" onclick="toggleB('ba-larm')"/>
+                <rect class="barea" id="ba-rarm" x="54" y="32" width="10" height="36" rx="5" onclick="toggleB('ba-rarm')"/>
+                <rect class="barea" id="ba-lleg" x="17" y="83" width="14" height="51" rx="6" onclick="toggleB('ba-lleg')"/>
+                <rect class="barea" id="ba-rleg" x="37" y="83" width="14" height="51" rx="6" onclick="toggleB('ba-rleg')"/>
+              </svg>
+              <div class="bmap-note">Click to select affected area</div>
+            </div>
+          </div>
+
+          <div class="scard">
+            <h3>Symptom Severity</h3>
+            <div class="sev-row">
+              <button class="sev-btn" onclick="setSev(this,'mild')">Mild</button>
+              <button class="sev-btn" onclick="setSev(this,'mod')">Moderate</button>
+              <button class="sev-btn" onclick="setSev(this,'sev')">Severe</button>
+            </div>
+          </div>
+
+          <div class="scard">
+            <h3>Duration</h3>
+            <div class="dur-grid">
+              <button class="dur-btn" onclick="setDur(this)">Today</button>
+              <button class="dur-btn" onclick="setDur(this)">2–3 Days</button>
+              <button class="dur-btn" onclick="setDur(this)">1 Week</button>
+              <button class="dur-btn" onclick="setDur(this)">2+ Weeks</button>
+            </div>
+          </div>
+
+          <div class="disc-box">
+            <strong>⚠️ Medical Disclaimer</strong>
+            This tool is for informational purposes only and does not constitute medical advice, diagnosis, or treatment. Always consult a qualified healthcare professional.
+          </div>
+        </div>
+      </div>
+
+      <div class="results-wrap" id="resultsWrap">
+        <div class="alert-bar">
+          <span style="font-size:1.1rem;flex-shrink:0">🚨</span>
+          <div>
+            <strong>When to seek emergency care</strong>
+            If you experience severe chest pain, difficulty breathing, sudden loss of consciousness, or signs of stroke — call emergency services (112 / 911) immediately.
+          </div>
+        </div>
+        <div class="results-top">
+          <h2>Analysis Results</h2>
+          <div class="conf-badge">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+            87% Overall Confidence
+          </div>
+        </div>
+        <div class="rcards">
+          <div class="rcard lvl-h">
+            <div class="rcard-top"><div class="rcard-name">Influenza (Seasonal Flu)</div><span class="rcard-pct">82%</span></div>
+            <div class="rbar-bg"><div class="rbar-fill" style="width:0%" data-w="82"></div></div>
+            <div class="rcard-syms"><span class="rsym">Fever</span><span class="rsym">Body Aches</span><span class="rsym">Fatigue</span><span class="rsym">Headache</span></div>
+            <div class="rcard-desc">A viral respiratory illness with sudden onset of fever, muscle aches, and fatigue. Highly contagious, typically lasting 5–7 days.</div>
+            <a href="#" class="rcard-link">View full details →</a>
+          </div>
+          <div class="rcard lvl-m">
+            <div class="rcard-top"><div class="rcard-name">COVID-19</div><span class="rcard-pct">61%</span></div>
+            <div class="rbar-bg"><div class="rbar-fill" style="width:0%" data-w="61"></div></div>
+            <div class="rcard-syms"><span class="rsym">Fever</span><span class="rsym">Cough</span><span class="rsym">Fatigue</span></div>
+            <div class="rcard-desc">Coronavirus disease with overlapping symptoms to influenza. Testing recommended. Some patients experience long COVID effects.</div>
+            <a href="#" class="rcard-link">View full details →</a>
+          </div>
+          <div class="rcard lvl-l">
+            <div class="rcard-top"><div class="rcard-name">Common Cold (Rhinovirus)</div><span class="rcard-pct">44%</span></div>
+            <div class="rbar-bg"><div class="rbar-fill" style="width:0%" data-w="44"></div></div>
+            <div class="rcard-syms"><span class="rsym">Sore Throat</span><span class="rsym">Runny Nose</span><span class="rsym">Fatigue</span></div>
+            <div class="rcard-desc">Mild upper respiratory infection with gradual onset. Resolves within 7–10 days with rest and adequate fluid intake.</div>
+            <a href="#" class="rcard-link">View full details →</a>
+          </div>
+        </div>
+        <div class="next-box">
+          <div class="next-header">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#1d6fd8" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+            <h3>Recommended Next Steps</h3>
+          </div>
+          <div class="nsteps">
+            <div class="nstep"><div class="nstep-num">1</div><div class="nstep-body"><strong>Take a Rapid Influenza Diagnostic Test (RIDT)</strong><span>Available at pharmacies and walk-in clinics without an appointment. Results in 15–30 minutes.</span></div></div>
+            <div class="nstep"><div class="nstep-num">2</div><div class="nstep-body"><strong>Consider a COVID-19 Antigen Rapid Test</strong><span>To rule out COVID-19 given the symptom overlap. Home test kits are widely available.</span></div></div>
+            <div class="nstep"><div class="nstep-num">3</div><div class="nstep-body"><strong>Rest, Hydrate, and Monitor Symptoms</strong><span>Seek medical attention if symptoms worsen or persist beyond 7 days.</span></div></div>
+            <div class="nstep"><div class="nstep-num">4</div><div class="nstep-body"><strong>Consult a Licensed Physician</strong><span>For antiviral options or if you are in a high-risk group (elderly, immunocompromised, pregnant).</span></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <div class="footer-inner">
+      <div>
+        <div class="footer-logo-text">Medi<span>Sense</span> AI</div>
+        <div class="footer-copy">© 2026 MediSense AI. For informational use only. Not a substitute for professional medical advice.</div>
+      </div>
+      <ul class="footer-links">
+        <li><a href="#">Privacy Policy</a></li>
+        <li><a href="#">Terms of Use</a></li>
+        <li><a href="#">Medical Disclaimer</a></li>
+        <li><a href="#">Contact Us</a></li>
+      </ul>
+    </div>
+  </footer>
+</div>
+
+<!-- ===================== PAGE: SIGN IN ===================== -->
+<div class="page active" id="page-signin">
+  <div class="auth-page">
+    <div class="auth-container">
+      <div class="auth-left">
+        <div class="auth-brand">
+          <div class="logo" onclick="goHome()" style="cursor:pointer;">
+            <div class="logo-icon">🩺</div>
+            <span class="logo-text">Medi<span>Sense</span> AI</span>
+          </div>
+        </div>
+        <div>
+          <div class="auth-tagline">Your health,<br>understood <span>faster.</span></div>
+          <div class="auth-features" style="margin-top:24px;">
+            <div class="auth-feat">
+              <div class="auth-feat-icon">🧬</div>
+              <div class="auth-feat-text"><strong>AI Symptom Analysis</strong>Cross-reference 200+ conditions instantly</div>
+            </div>
+            <div class="auth-feat">
+              <div class="auth-feat-icon">📋</div>
+              <div class="auth-feat-text"><strong>Health History</strong>Track and review past analyses over time</div>
+            </div>
+            <div class="auth-feat">
+              <div class="auth-feat-icon">🔔</div>
+              <div class="auth-feat-text"><strong>Smart Alerts</strong>Get notified about health trends that matter</div>
+            </div>
+          </div>
+        </div>
+        <div class="auth-trust">
+          <div class="auth-trust-badge">🔒 HIPAA Compliant</div>
+          <div class="auth-trust-badge">🏥 Clinically Validated</div>
+        </div>
+      </div>
+
+      <div class="auth-right">
+        <div class="auth-title">Welcome back</div>
+        <div class="auth-subtitle">Sign in to your MediSense account</div>
+
+        <div class="auth-form">
+          <div class="fgroup">
+            <label>Email Address</label>
+            <div class="input-wrap">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 7l10 7 10-7"/></svg>
+              <input type="email" id="si-email" placeholder="you@example.com" />
+            </div>
+            <div class="err-msg" id="si-email-err">Please enter a valid email address.</div>
+          </div>
+
+          <div class="fgroup">
+            <label>Password</label>
+            <div class="input-wrap" style="position:relative;">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="position:absolute;left:12px;top:50%;transform:translateY(-50%);pointer-events:none;color:var(--text-muted)"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+              <input type="password" id="si-pass" placeholder="Enter your password" class="has-toggle" style="padding-left:36px;" />
+              <button class="pw-toggle" onclick="togglePw('si-pass', this)" type="button">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </div>
+            <div class="err-msg" id="si-pass-err">Incorrect email or password.</div>
+          </div>
+
+          <div class="auth-row">
+            <label class="check-label">
+              <input type="checkbox" /> Remember me
+            </label>
+            <a href="#" class="forgot-link">Forgot password?</a>
+          </div>
+
+          <button class="btn-submit" onclick="doSignIn()">
+            Sign In to MediSense
+          </button>
+
+          <button class="btn-submit" onclick="goTo('biometric')" style="background:linear-gradient(135deg,#0a1f44,#1a3a6b);gap:10px;"><span style="font-size:1.1rem;">🔬</span> Sign In with Biometric Scan</button><div class="auth-divider">or continue with</div>
+
+          <div class="social-btns">
+            <button class="social-btn" onclick="doSocialSignIn('Google')">
+              <svg width="16" height="16" viewBox="0 0 24 24"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg>
+              Google
+            </button>
+            <button class="social-btn" onclick="doSocialSignIn('Apple')">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/></svg>
+              Apple
+            </button>
+          </div>
+
+          <div class="auth-switch">
+            Don't have an account? <a onclick="goTo('register')">Create one for free →</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== PAGE: REGISTER ===================== -->
+<div class="page" id="page-register">
+  <div class="auth-page">
+    <div class="auth-container">
+      <div class="auth-left">
+        <div class="auth-brand">
+          <div class="logo" onclick="goHome()" style="cursor:pointer;">
+            <div class="logo-icon">🩺</div>
+            <span class="logo-text">Medi<span>Sense</span> AI</span>
+          </div>
+        </div>
+        <div>
+          <div class="auth-tagline">Join <span>2 million+</span><br>people taking control of their health</div>
+          <div class="auth-features" style="margin-top:24px;">
+            <div class="auth-feat"><div class="auth-feat-icon">✅</div><div class="auth-feat-text"><strong>Free Forever</strong>No credit card required to get started</div></div>
+            <div class="auth-feat"><div class="auth-feat-icon">🔐</div><div class="auth-feat-text"><strong>Private & Secure</strong>Your health data is fully encrypted</div></div>
+            <div class="auth-feat"><div class="auth-feat-icon">🩺</div><div class="auth-feat-text"><strong>Doctor-Reviewed</strong>Analysis validated by medical professionals</div></div>
+          </div>
+        </div>
+        <div class="auth-trust">
+          <div class="auth-trust-badge">🔒 HIPAA Compliant</div>
+          <div class="auth-trust-badge">⭐ 4.9/5 Rating</div>
+        </div>
+      </div>
+
+      <div class="auth-right">
+        <div class="auth-title">Create your account</div>
+        <div class="auth-subtitle">Get started with MediSense AI for free</div>
+
+        <div class="auth-form">
+          <div class="form-row">
+            <div class="fgroup">
+              <label>First Name</label>
+              <div class="input-wrap">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                <input type="text" id="reg-fname" placeholder="First name" />
+              </div>
+              <div class="err-msg" id="reg-fname-err">Please enter your first name.</div>
+            </div>
+            <div class="fgroup">
+              <label>Last Name</label>
+              <div class="input-wrap">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                <input type="text" id="reg-lname" placeholder="Last name" />
+              </div>
+              <div class="err-msg" id="reg-lname-err">Please enter your last name.</div>
+            </div>
+          </div>
+
+          <div class="fgroup">
+            <label>Email Address</label>
+            <div class="input-wrap">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 7l10 7 10-7"/></svg>
+              <input type="email" id="reg-email" placeholder="you@example.com" />
+            </div>
+            <div class="err-msg" id="reg-email-err">Please enter a valid email address.</div>
+          </div>
+
+          <div class="fgroup">
+            <label>Password</label>
+            <div class="input-wrap" style="position:relative;">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="position:absolute;left:12px;top:50%;transform:translateY(-50%);pointer-events:none;color:var(--text-muted)"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+              <input type="password" id="reg-pass" placeholder="Create a strong password" class="has-toggle" style="padding-left:36px;" oninput="checkStrength(this.value)" />
+              <button class="pw-toggle" onclick="togglePw('reg-pass', this)" type="button">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </div>
+            <div class="pw-strength">
+              <div class="pw-strength-bar"><div class="pw-strength-fill" id="pwFill"></div></div>
+              <div class="pw-strength-label" id="pwLabel">Enter a password</div>
+            </div>
+            <div class="err-msg" id="reg-pass-err">Password must be at least 8 characters.</div>
+          </div>
+
+          <div class="terms-check">
+            <input type="checkbox" id="reg-terms" />
+            <label for="reg-terms">I agree to the <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a>. I understand this tool is for informational purposes only.</label>
+          </div>
+          <div class="err-msg" id="reg-terms-err">You must agree to the terms to continue.</div>
+
+          <button class="btn-submit" onclick="doRegister()">
+            Create My Free Account
+          </button>
+
+          <div class="auth-divider">or sign up with</div>
+
+          <div class="social-btns">
+            <button class="social-btn" onclick="doSocialSignIn('Google')">
+              <svg width="16" height="16" viewBox="0 0 24 24"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg>
+              Google
+            </button>
+            <button class="social-btn" onclick="doSocialSignIn('Apple')">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/></svg>
+              Apple
+            </button>
+          </div>
+
+          <div class="auth-switch">
+            Already have an account? <a onclick="goTo('signin')">Sign in →</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== PAGE: AI DOCTOR ===================== -->
+<div class="page" id="page-doctor">
+
+  <div style="background: linear-gradient(135deg, var(--navy) 0%, var(--navy-mid) 100%); padding: 32px 48px; border-bottom: 1px solid rgba(255,255,255,0.1);">
+    <div style="max-width:800px; margin:0 auto; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:16px;">
+      <div>
+        <div style="display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.18);color:rgba(255,255,255,0.9);padding:4px 12px;border-radius:100px;font-size:0.75rem;font-weight:600;letter-spacing:0.04em;text-transform:uppercase;margin-bottom:10px;">
+          <span style="width:6px;height:6px;background:#4affc4;border-radius:50%;animation:blink 2s infinite;display:inline-block;"></span>
+          AI Medical Assistant
+        </div>
+        <h2 style="font-family:'Lora',serif;font-size:1.7rem;font-weight:600;color:white;margin-bottom:6px;">Talk to MediSense AI</h2>
+        <p style="color:rgba(255,255,255,0.6);font-size:0.88rem;">Describe your health concerns and get AI-powered guidance instantly.</p>
+      </div>
+      <div style="display:flex;gap:10px;align-items:center;">
+        <div style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.15);border-radius:10px;padding:10px 16px;font-size:0.78rem;color:rgba(255,255,255,0.7);display:flex;align-items:center;gap:8px;">
+          <span>🔒</span> Private &amp; Secure
+        </div>
+        <div style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.15);border-radius:10px;padding:10px 16px;font-size:0.78rem;color:rgba(255,255,255,0.7);display:flex;align-items:center;gap:8px;">
+          <span>🏥</span> Clinically Guided
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div style="max-width:800px;margin:0 auto;padding:28px 48px 60px;">
+
+    <!-- Disclaimer -->
+    <div style="background:#fffbe6;border:1px solid #ffe58f;border-radius:10px;padding:12px 16px;font-size:0.78rem;color:#7a5f00;margin-bottom:22px;display:flex;gap:10px;align-items:flex-start;line-height:1.6;">
+      <span style="font-size:1rem;flex-shrink:0;">⚠️</span>
+      <div><strong style="color:#a07700;display:block;margin-bottom:2px;">Medical Disclaimer</strong>This AI assistant provides general health information only. It is not a substitute for professional medical advice, diagnosis, or treatment. In an emergency, call 112 or 911 immediately.</div>
+    </div>
+
+    <!-- Chat Window -->
+    <div style="background:white;border:1px solid var(--border);border-radius:16px;box-shadow:var(--shadow);overflow:hidden;display:flex;flex-direction:column;height:520px;">
+
+      <!-- Chat header -->
+      <div style="padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px;background:var(--off-white);">
+        <div style="width:42px;height:42px;background:var(--blue);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex-shrink:0;">🩺</div>
+        <div>
+          <div style="font-weight:700;color:var(--navy);font-size:0.92rem;">Dr. MediSense AI</div>
+          <div style="font-size:0.75rem;color:var(--success);display:flex;align-items:center;gap:5px;font-weight:500;">
+            <span style="width:7px;height:7px;background:var(--success);border-radius:50%;display:inline-block;animation:blink 2s infinite;"></span>
+            Online — Ready to help
+          </div>
+        </div>
+        <div style="margin-left:auto;">
+          <button onclick="clearChat()" style="padding:6px 12px;border-radius:7px;border:1px solid var(--border-strong);background:white;font-family:'Plus Jakarta Sans',sans-serif;font-size:0.76rem;font-weight:600;color:var(--text-mid);cursor:pointer;transition:all 0.2s;" onmouseover="this.style.borderColor='var(--blue)';this.style.color='var(--blue)'" onmouseout="this.style.borderColor='var(--border-strong)';this.style.color='var(--text-mid)'">
+            🗑 Clear Chat
+          </button>
+        </div>
+      </div>
+
+      <!-- Messages -->
+      <div id="chatMessages" style="flex:1;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:14px;scroll-behavior:smooth;">
+        <!-- Initial AI message -->
+        <div class="msg-ai" style="display:flex;gap:10px;align-items:flex-start;">
+          <div style="width:34px;height:34px;background:var(--blue);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:0.9rem;flex-shrink:0;margin-top:2px;">🩺</div>
+          <div style="max-width:80%;">
+            <div style="background:var(--sky2);border:1px solid var(--border);border-radius:4px 14px 14px 14px;padding:13px 16px;font-size:0.87rem;color:var(--text);line-height:1.65;">
+              Hello! I'm Dr. MediSense AI, your personal health assistant. 👋<br><br>
+              I'm here to help you understand your symptoms, learn about health conditions, and guide you on when and where to seek care.<br><br>
+              <strong>How are you feeling today?</strong> You can describe your symptoms, ask about a condition, or tell me what's been bothering you.
+            </div>
+            <div style="font-size:0.7rem;color:var(--text-muted);margin-top:5px;padding-left:4px;">Dr. MediSense AI • Just now</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick suggestion chips -->
+      <div id="quickSuggestions" style="padding:10px 16px;border-top:1px solid var(--border);display:flex;gap:7px;flex-wrap:wrap;background:var(--off-white);">
+        <span style="font-size:0.73rem;color:var(--text-muted);font-weight:500;align-self:center;margin-right:2px;">Quick:</span>
+        <button class="suggest-chip" onclick="sendSuggestion('I have a fever and headache')">🤒 Fever & headache</button>
+        <button class="suggest-chip" onclick="sendSuggestion('I have chest pain')">💔 Chest pain</button>
+        <button class="suggest-chip" onclick="sendSuggestion('I feel very tired all the time')">😴 Always tired</button>
+        <button class="suggest-chip" onclick="sendSuggestion('I have a persistent cough')">🫁 Persistent cough</button>
+        <button class="suggest-chip" onclick="sendSuggestion('I need to find a specialist')">🏥 Find specialist</button>
+      </div>
+
+      <!-- Input -->
+      <div style="padding:14px 16px;border-top:1px solid var(--border);display:flex;gap:10px;align-items:flex-end;background:white;">
+        <textarea id="chatInput" placeholder="Describe your symptoms or ask a health question…" style="flex:1;padding:11px 14px;border:1px solid var(--border-strong);border-radius:10px;font-family:'Plus Jakarta Sans',sans-serif;font-size:0.88rem;color:var(--text);outline:none;resize:none;min-height:44px;max-height:100px;line-height:1.5;transition:border-color 0.2s,box-shadow 0.2s;" oninput="autoResize(this)" onkeydown="chatKeydown(event)" onfocus="this.style.borderColor='var(--blue)';this.style.boxShadow='0 0 0 3px rgba(29,111,216,0.1)'" onblur="this.style.borderColor='var(--border-strong)';this.style.boxShadow=''"></textarea>
+        <button id="sendBtn" onclick="sendMessage()" style="width:44px;height:44px;border-radius:10px;border:none;background:var(--blue);color:white;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all 0.2s;" onmouseover="this.style.background='var(--navy-mid)'" onmouseout="this.style.background='var(--blue)'">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Info cards below chat -->
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:22px;">
+      <div style="background:white;border:1px solid var(--border);border-radius:12px;padding:18px;text-align:center;">
+        <div style="font-size:1.6rem;margin-bottom:8px;">🧬</div>
+        <div style="font-size:0.85rem;font-weight:700;color:var(--navy);margin-bottom:4px;">AI-Powered</div>
+        <div style="font-size:0.76rem;color:var(--text-muted);line-height:1.5;">Trained on millions of medical records and clinical data</div>
+      </div>
+      <div style="background:white;border:1px solid var(--border);border-radius:12px;padding:18px;text-align:center;">
+        <div style="font-size:1.6rem;margin-bottom:8px;">⚡</div>
+        <div style="font-size:0.85rem;font-weight:700;color:var(--navy);margin-bottom:4px;">Instant Response</div>
+        <div style="font-size:0.76rem;color:var(--text-muted);line-height:1.5;">Get answers in seconds, any time of day or night</div>
+      </div>
+      <div style="background:white;border:1px solid var(--border);border-radius:12px;padding:18px;text-align:center;">
+        <div style="font-size:1.6rem;margin-bottom:8px;">🏥</div>
+        <div style="font-size:0.85rem;font-weight:700;color:var(--navy);margin-bottom:4px;">Doctor Referral</div>
+        <div style="font-size:0.76rem;color:var(--text-muted);line-height:1.5;">We'll help you find the right specialist when needed</div>
+      </div>
+    </div>
+  </div>
+
+  <footer style="background:var(--navy);padding:28px 48px;margin-top:20px;">
+    <div style="max-width:1100px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;">
+      <div>
+        <div style="font-size:1rem;font-weight:700;color:white;">Medi<span style="color:#6ab4ff;">Sense</span> AI</div>
+        <div style="font-size:0.73rem;color:rgba(255,255,255,0.35);margin-top:4px;">© 2026 MediSense AI. For informational use only.</div>
+      </div>
+      <ul style="display:flex;gap:20px;list-style:none;">
+        <li><a href="#" style="font-size:0.77rem;color:rgba(255,255,255,0.42);text-decoration:none;">Privacy Policy</a></li>
+        <li><a href="#" style="font-size:0.77rem;color:rgba(255,255,255,0.42);text-decoration:none;">Terms of Use</a></li>
+        <li><a href="#" style="font-size:0.77rem;color:rgba(255,255,255,0.42);text-decoration:none;">Contact Us</a></li>
+      </ul>
+    </div>
+  </footer>
+</div>
+
+<style>
+  .suggest-chip {
+    padding: 5px 11px; border-radius: 20px;
+    border: 1px solid var(--border-strong); background: white;
+    color: var(--text-mid); font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 0.75rem; font-weight: 500; cursor: pointer; transition: all 0.15s;
+  }
+  .suggest-chip:hover { border-color: var(--blue); color: var(--blue); background: var(--sky2); }
+
+  .typing-dot {
+    width: 7px; height: 7px; border-radius: 50%; background: var(--text-muted);
+    animation: typingBounce 1.2s infinite ease-in-out;
+  }
+  .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+  .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+  @keyframes typingBounce {
+    0%, 60%, 100% { transform: translateY(0); opacity: 0.4; }
+    30% { transform: translateY(-6px); opacity: 1; }
+  }
+
+  #chatMessages::-webkit-scrollbar { width: 4px; }
+  #chatMessages::-webkit-scrollbar-track { background: transparent; }
+  #chatMessages::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 2px; }
+</style>
+
+<script>
+  // ===================== PAGE ROUTING =====================
+  let currentUser = null;
+
+  function goTo(page) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById('page-' + page).classList.add('active');
+    window.scrollTo(0, 0);
+  }
+
+  function goHome() {
+    goTo('home');
+  }
+
+  function updateNav() {
+    const loggedIn = !!currentUser;
+    document.getElementById('btnSignIn').style.display = loggedIn ? 'none' : '';
+    document.getElementById('btnRegister').style.display = loggedIn ? 'none' : '';
+    document.getElementById('btnLogout').style.display = loggedIn ? '' : 'none';
+    document.getElementById('userAvatar').style.display = loggedIn ? 'flex' : 'none';
+    if (loggedIn) {
+      const initials = (currentUser.first[0] + currentUser.last[0]).toUpperCase();
+      document.getElementById('avatarInitials').textContent = initials;
+      document.getElementById('avatarName').textContent = currentUser.first + ' ' + currentUser.last;
+    }
+  }
+
+  // ===================== TOAST =====================
+  function showToast(icon, title, msg) {
+    document.getElementById('toastIcon').textContent = icon;
+    document.getElementById('toastTitle').textContent = title;
+    document.getElementById('toastMsg').textContent = msg;
+    const t = document.getElementById('toast');
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 4000);
+  }
+
+  // ===================== SIGN IN =====================
+  function doSignIn() {
+    const email = document.getElementById('si-email').value.trim();
+    const pass = document.getElementById('si-pass').value;
+    let valid = true;
+
+    // Validate email
+    const emailRx = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRx.test(email)) {
+      document.getElementById('si-email').classList.add('error');
+      document.getElementById('si-email-err').classList.add('show');
+      valid = false;
+    } else {
+      document.getElementById('si-email').classList.remove('error');
+      document.getElementById('si-email-err').classList.remove('show');
+    }
+
+    if (pass.length < 1) {
+      document.getElementById('si-pass').classList.add('error');
+      document.getElementById('si-pass-err').classList.add('show');
+      valid = false;
+    } else {
+      document.getElementById('si-pass').classList.remove('error');
+      document.getElementById('si-pass-err').classList.remove('show');
+    }
+
+    if (!valid) return;
+
+    // Simulate sign-in (accept any valid format)
+    const name = email.split('@')[0];
+    const parts = name.split(/[._-]/);
+    currentUser = {
+      first: parts[0] ? parts[0].charAt(0).toUpperCase() + parts[0].slice(1) : 'User',
+      last: parts[1] ? parts[1].charAt(0).toUpperCase() + parts[1].slice(1) : 'Account',
+      email: email
+    };
+    updateNav();
+    goHome();
+    showToast('👋', 'Welcome back!', 'You are now signed in to MediSense AI.');
+  }
+
+  // ===================== REGISTER =====================
+  function doRegister() {
+    const fname = document.getElementById('reg-fname').value.trim();
+    const lname = document.getElementById('reg-lname').value.trim();
+    const email = document.getElementById('reg-email').value.trim();
+    const pass = document.getElementById('reg-pass').value;
+    const terms = document.getElementById('reg-terms').checked;
+    const emailRx = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    let valid = true;
+
+    const check = (val, condition, inputId, errId) => {
+      if (condition) {
+        document.getElementById(inputId).classList.add('error');
+        document.getElementById(errId).classList.add('show');
+        valid = false;
+      } else {
+        document.getElementById(inputId).classList.remove('error');
+        document.getElementById(errId).classList.remove('show');
+      }
+    };
+
+    check(fname, !fname, 'reg-fname', 'reg-fname-err');
+    check(lname, !lname, 'reg-lname', 'reg-lname-err');
+    check(email, !emailRx.test(email), 'reg-email', 'reg-email-err');
+    check(pass, pass.length < 8, 'reg-pass', 'reg-pass-err');
+
+    const termsErr = document.getElementById('reg-terms-err');
+    if (!terms) { termsErr.classList.add('show'); valid = false; }
+    else { termsErr.classList.remove('show'); }
+
+    if (!valid) return;
+
+    currentUser = { first: fname, last: lname, email: email };
+    updateNav();
+    goHome();
+    showToast('🎉', 'Account created!', `Welcome to MediSense AI, ${fname}!`);
+  }
+
+  function doSocialSignIn(provider) {
+    currentUser = { first: 'Demo', last: 'User', email: 'demo@medisense.ai' };
+    updateNav();
+    goHome();
+    showToast('✅', `Signed in with ${provider}!`, 'Welcome to MediSense AI.');
+  }
+
+  function logout() {
+    currentUser = null;
+    updateNav();
+    showToast('👋', 'Signed out', 'You have been signed out successfully.');
+    goHome();
+  }
+
+  // ===================== PASSWORD =====================
+  function togglePw(inputId, btn) {
+    const input = document.getElementById(inputId);
+    input.type = input.type === 'password' ? 'text' : 'password';
+  }
+
+  function checkStrength(val) {
+    const fill = document.getElementById('pwFill');
+    const label = document.getElementById('pwLabel');
+    let score = 0;
+    if (val.length >= 8) score++;
+    if (/[A-Z]/.test(val)) score++;
+    if (/[0-9]/.test(val)) score++;
+    if (/[^A-Za-z0-9]/.test(val)) score++;
+
+    const levels = [
+      { w: '0%', color: '', text: 'Enter a password' },
+      { w: '25%', color: '#cc2936', text: 'Weak' },
+      { w: '50%', color: '#e07b00', text: 'Fair' },
+      { w: '75%', color: '#1d6fd8', text: 'Good' },
+      { w: '100%', color: '#0f9e6e', text: 'Strong ✓' }
+    ];
+
+    const lvl = val.length === 0 ? levels[0] : levels[Math.min(score, 4)];
+    fill.style.width = lvl.w;
+    fill.style.background = lvl.color;
+    label.textContent = lvl.text;
+    label.style.color = lvl.color || 'var(--text-muted)';
+  }
+
+  // ===================== SYMPTOM CHECKER =====================
+  let symptoms = [];
+
+  function addSymptom() {
+    const input = document.getElementById('symptomInput');
+    const val = input.value.trim();
+    if (val && !symptoms.includes(val)) { symptoms.push(val); renderTags(); input.value = ''; }
+    input.focus();
+  }
+
+  function addQuick(sym) {
+    if (!symptoms.includes(sym)) { symptoms.push(sym); renderTags(); }
+  }
+
+  function removeSymptom(sym) {
+    symptoms = symptoms.filter(s => s !== sym);
+    renderTags();
+  }
+
+  function renderTags() {
+    const area = document.getElementById('tagsArea');
+    if (symptoms.length === 0) {
+      area.innerHTML = '<span class="tags-empty">Your selected symptoms will appear here</span>';
+      return;
+    }
+    area.innerHTML = symptoms.map(s =>
+      `<span class="sym-tag">${s}<button class="sym-remove" onclick="removeSymptom('${s}')">×</button></span>`
+    ).join('');
+  }
+
+  document.getElementById('symptomInput').addEventListener('keydown', e => { if (e.key === 'Enter') addSymptom(); });
+
+  function setSev(btn, level) {
+    document.querySelectorAll('.sev-btn').forEach(b => b.className = 'sev-btn');
+    btn.classList.add('a-' + level);
+  }
+
+  function setDur(btn) {
+    document.querySelectorAll('.dur-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+
+  function toggleB(id) { document.getElementById(id).classList.toggle('sel'); }
+
+  // ===================== AI DOCTOR CHAT =====================
+  const aiResponses = {
+    fever: {
+      keywords: ['fever', 'temperature', 'hot', 'chills', 'sweating'],
+      response: `A fever is your body's natural defense against infection. Here's what I can tell you:\n\n**Common causes:**\n• Viral infections (flu, cold, COVID-19)\n• Bacterial infections\n• Inflammatory conditions\n\n**When to seek immediate care:**\n🚨 Temperature above 39.5°C (103°F)\n🚨 Fever lasting more than 3 days\n🚨 Difficulty breathing or severe headache\n\n**What you can do now:**\n✅ Rest and stay hydrated\n✅ Take paracetamol or ibuprofen as directed\n✅ Monitor your temperature every few hours\n\nWould you like me to help you find a doctor nearby, or do you have other symptoms to discuss?`
+    },
+    headache: {
+      keywords: ['headache', 'head pain', 'migraine', 'head hurts'],
+      response: `Headaches are very common but can have many causes. Let me help you understand yours.\n\n**Common types:**\n• **Tension headache** — dull pressure, both sides of head\n• **Migraine** — throbbing, often one side, with light sensitivity\n• **Cluster headache** — severe, around one eye\n• **Secondary headache** — caused by another condition\n\n**Red flag symptoms — see a doctor immediately:**\n🚨 Sudden "thunderclap" headache (worst of your life)\n🚨 Headache with fever and stiff neck\n🚨 Headache after head injury\n\n**For mild headaches:**\n✅ Rest in a quiet, dark room\n✅ Stay hydrated\n✅ Over-the-counter pain relief\n\nCan you tell me more? Is the pain on one side or both? Any nausea or light sensitivity?`
+    },
+    chest: {
+      keywords: ['chest pain', 'chest', 'heart', 'tight chest', 'pressure in chest'],
+      response: `⚠️ **Chest pain requires careful attention.**\n\nIf you are currently experiencing severe chest pain, pain spreading to your arm or jaw, difficulty breathing, or cold sweats — **please call emergency services (112/911) immediately.**\n\n**If your chest pain is mild or comes and goes:**\n\nPossible causes include:\n• Muscle strain or costochondritis\n• Acid reflux or GERD\n• Anxiety or stress\n• Respiratory infection\n• In serious cases — cardiac issues\n\n**I strongly recommend:**\n🏥 Seeing a doctor today for any chest pain\n📞 Calling your GP for same-day appointment\n\nCan you describe the pain more? Is it sharp, dull, or pressure-like? Does it get worse when you breathe?`
+    },
+    tired: {
+      keywords: ['tired', 'fatigue', 'exhausted', 'no energy', 'always tired', 'weak'],
+      response: `Persistent fatigue is one of the most common health complaints. Let me help you identify the cause.\n\n**Common causes:**\n• Poor sleep quality or quantity\n• Anemia (low iron)\n• Thyroid disorders\n• Diabetes\n• Depression or anxiety\n• Viral infections (post-viral fatigue)\n• Nutritional deficiencies (B12, Vitamin D)\n\n**Questions to help narrow it down:**\n• How long have you been feeling this way?\n• Do you sleep 7-9 hours per night?\n• Any other symptoms like dizziness, shortness of breath, or weight changes?\n\n**Next steps:**\n✅ Blood tests (CBC, thyroid, iron, Vitamin D) are a great starting point\n🏥 Book an appointment with your GP to rule out medical causes\n\nTell me more about your situation and I can give better guidance!`
+    },
+    cough: {
+      keywords: ['cough', 'coughing', 'sore throat', 'throat'],
+      response: `A cough is your body's way of clearing your airway. Here's how to understand it better.\n\n**Types of cough:**\n• **Dry cough** — tickling sensation, no mucus (viral infection, allergies)\n• **Wet/productive cough** — with mucus (respiratory infection, bronchitis)\n• **Chronic cough** (3+ weeks) — could indicate asthma, GERD, or other conditions\n\n**Warning signs — see a doctor:**\n🚨 Coughing up blood\n🚨 Difficulty breathing\n🚨 Cough lasting more than 3 weeks\n🚨 High fever alongside cough\n\n**Self-care for mild cough:**\n✅ Honey and warm water\n✅ Stay hydrated\n✅ Humidifier at night\n✅ Avoid smoking and irritants\n\nHow long have you had this cough, and is it dry or producing mucus?`
+    },
+    specialist: {
+      keywords: ['specialist', 'doctor', 'find doctor', 'cardiologist', 'neurologist', 'physician', 'GP'],
+      response: `I can help guide you to the right type of specialist! 🏥\n\n**Common specialists and when to see them:**\n\n❤️ **Cardiologist** — heart conditions, chest pain, high blood pressure\n🧠 **Neurologist** — headaches, seizures, numbness, memory issues\n🫁 **Pulmonologist** — breathing issues, chronic cough, asthma\n🦴 **Orthopedic** — joint pain, fractures, back pain\n🩺 **General Practitioner (GP)** — best first stop for most concerns\n👁️ **Ophthalmologist** — eye problems, vision changes\n🦷 **Dentist** — jaw pain, tooth aches\n\n**My recommendation:**\nFor most health concerns, start with your **GP (General Practitioner)**. They can diagnose common conditions and refer you to the right specialist.\n\nWhat specific health concern are you trying to address? I can give you a more tailored recommendation!`
+    },
+    default: [
+      `Thank you for sharing that with me. To give you the most accurate guidance, could you tell me a bit more?\n\n• **How long** have you been experiencing this?\n• **How severe** would you rate it on a scale of 1–10?\n• **Any other symptoms** alongside this?\n\nThe more detail you share, the better I can help you understand what might be going on and whether you need to see a doctor.`,
+      `I understand your concern. Based on what you've described, here are some general things to consider:\n\n✅ **Monitor your symptoms** and note any changes\n✅ **Stay hydrated** and get adequate rest\n✅ **Avoid self-medicating** without professional guidance\n\n🏥 **When to see a doctor:** If symptoms persist for more than a few days, worsen significantly, or are accompanied by high fever, difficulty breathing, or severe pain — please consult a healthcare professional.\n\nIs there anything specific you'd like to know more about?`,
+      `That's an important health concern to address. Here's my general guidance:\n\nFor any health issue, I always recommend:\n1. **Track your symptoms** — keep a note of when they started and how they change\n2. **Consult a professional** — a GP can evaluate your situation properly\n3. **Don't ignore persistent symptoms** — early detection leads to better outcomes\n\nWould you like help understanding any specific condition, or do you need guidance finding the right type of doctor?`
+    ]
+  };
+
+  let defaultResponseIndex = 0;
+  let isTyping = false;
+
+  function autoResize(el) {
+    el.style.height = 'auto';
+    el.style.height = Math.min(el.scrollHeight, 100) + 'px';
+  }
+
+  function chatKeydown(e) {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      sendMessage();
+    }
+  }
+
+  function sendSuggestion(text) {
+    document.getElementById('chatInput').value = text;
+    sendMessage();
+    // Hide suggestions after first use
+    document.getElementById('quickSuggestions').style.display = 'none';
+  }
+
+  function sendMessage() {
+    const input = document.getElementById('chatInput');
+    const text = input.value.trim();
+    if (!text || isTyping) return;
+
+    appendUserMsg(text);
+    input.value = '';
+    input.style.height = 'auto';
+
+    showTyping();
+    setTimeout(() => {
+      removeTyping();
+      const response = getAIResponse(text);
+      appendAIMsg(response);
+    }, 1200 + Math.random() * 800);
+  }
+
+  function getAIResponse(text) {
+    const lower = text.toLowerCase();
+    for (const key in aiResponses) {
+      if (key === 'default') continue;
+      if (aiResponses[key].keywords.some(kw => lower.includes(kw))) {
+        return aiResponses[key].response;
+      }
+    }
+    const resp = aiResponses.default[defaultResponseIndex % aiResponses.default.length];
+    defaultResponseIndex++;
+    return resp;
+  }
+
+  function appendUserMsg(text) {
+    const msgs = document.getElementById('chatMessages');
+    const now = new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+    const div = document.createElement('div');
+    div.style.cssText = 'display:flex;justify-content:flex-end;gap:10px;align-items:flex-start;';
+    div.innerHTML = `
+      <div style="max-width:75%;text-align:right;">
+        <div style="background:var(--blue);color:white;border-radius:14px 4px 14px 14px;padding:12px 15px;font-size:0.87rem;line-height:1.6;text-align:left;">${escHtml(text)}</div>
+        <div style="font-size:0.7rem;color:var(--text-muted);margin-top:5px;padding-right:4px;">You • ${now}</div>
+      </div>
+      <div style="width:34px;height:34px;background:var(--navy);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:0.85rem;flex-shrink:0;margin-top:2px;">👤</div>
+    `;
+    msgs.appendChild(div);
+    msgs.scrollTop = msgs.scrollHeight;
+  }
+
+  function showTyping() {
+    isTyping = true;
+    const msgs = document.getElementById('chatMessages');
+    const div = document.createElement('div');
+    div.id = 'typingIndicator';
+    div.style.cssText = 'display:flex;gap:10px;align-items:flex-start;';
+    div.innerHTML = `
+      <div style="width:34px;height:34px;background:var(--blue);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:0.9rem;flex-shrink:0;margin-top:2px;">🩺</div>
+      <div style="background:var(--sky2);border:1px solid var(--border);border-radius:4px 14px 14px 14px;padding:13px 16px;display:flex;gap:5px;align-items:center;">
+        <div class="typing-dot"></div>
+        <div class="typing-dot"></div>
+        <div class="typing-dot"></div>
+      </div>
+    `;
+    msgs.appendChild(div);
+    msgs.scrollTop = msgs.scrollHeight;
+  }
+
+  function removeTyping() {
+    isTyping = false;
+    const el = document.getElementById('typingIndicator');
+    if (el) el.remove();
+  }
+
+  function appendAIMsg(text) {
+    const msgs = document.getElementById('chatMessages');
+    const now = new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+    const div = document.createElement('div');
+    div.style.cssText = 'display:flex;gap:10px;align-items:flex-start;';
+    div.innerHTML = `
+      <div style="width:34px;height:34px;background:var(--blue);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:0.9rem;flex-shrink:0;margin-top:2px;">🩺</div>
+      <div style="max-width:82%;">
+        <div style="background:var(--sky2);border:1px solid var(--border);border-radius:4px 14px 14px 14px;padding:13px 16px;font-size:0.87rem;color:var(--text);line-height:1.7;">${formatAIText(text)}</div>
+        <div style="font-size:0.7rem;color:var(--text-muted);margin-top:5px;padding-left:4px;">Dr. MediSense AI • ${now}</div>
+      </div>
+    `;
+    msgs.appendChild(div);
+    msgs.scrollTop = msgs.scrollHeight;
+  }
+
+  function formatAIText(text) {
+    return text
+      .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+      .replace(/\n/g, '<br>');
+  }
+
+  function escHtml(text) {
+    return text.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  }
+
+  function clearChat() {
+    const msgs = document.getElementById('chatMessages');
+    msgs.innerHTML = `
+      <div style="display:flex;gap:10px;align-items:flex-start;">
+        <div style="width:34px;height:34px;background:var(--blue);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:0.9rem;flex-shrink:0;margin-top:2px;">🩺</div>
+        <div style="max-width:80%;">
+          <div style="background:var(--sky2);border:1px solid var(--border);border-radius:4px 14px 14px 14px;padding:13px 16px;font-size:0.87rem;color:var(--text);line-height:1.65;">
+            Chat cleared! I'm ready to help again. 😊<br><br>
+            <strong>How are you feeling today?</strong> Describe your symptoms or ask any health question.
+          </div>
+          <div style="font-size:0.7rem;color:var(--text-muted);margin-top:5px;padding-left:4px;">Dr. MediSense AI • Just now</div>
+        </div>
+      </div>
+    `;
+    document.getElementById('quickSuggestions').style.display = 'flex';
+    defaultResponseIndex = 0;
+  }
+
+  function runAnalysis() {
+    if (symptoms.length === 0) {
+      const inp = document.getElementById('symptomInput');
+      inp.style.borderColor = '#cc2936';
+      inp.style.boxShadow = '0 0 0 3px rgba(204,41,54,0.12)';
+      inp.placeholder = 'Please add at least one symptom to continue';
+      setTimeout(() => {
+        inp.style.borderColor = '';
+        inp.style.boxShadow = '';
+        inp.placeholder = 'Type a symptom (e.g. headache, chest pain…)';
+      }, 2500);
+      return;
+    }
+
+    const overlay = document.getElementById('loadingOverlay');
+    overlay.classList.add('show');
+
+    const stepDone = (psId, psnId) => {
+      document.getElementById(psId).classList.remove('active');
+      document.getElementById(psnId).textContent = '✓';
+      document.getElementById(psId).classList.add('done');
+    };
+
+    stepDone('ps1', 'psn1');
+    document.getElementById('ps2').classList.add('active');
+
+    setTimeout(() => {
+      stepDone('ps2', 'psn2');
+      document.getElementById('ps3').classList.add('active');
+    }, 1400);
+
+    setTimeout(() => {
+      overlay.classList.remove('show');
+      stepDone('ps3', 'psn3');
+      const res = document.getElementById('resultsWrap');
+      res.classList.add('visible');
+      setTimeout(() => {
+        document.querySelectorAll('.rbar-fill').forEach(el => { el.style.width = el.dataset.w + '%'; });
+      }, 100);
+      res.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 2800);
+  }
+</script>
+</script>
+
+<!-- ===================== PAGE: BIOMETRIC SCANNER ===================== -->
+<div class="page" id="page-biometric">
+  <style>
+    .bio-page {
+      min-height: calc(100vh - 66px);
+      background: linear-gradient(160deg, #040d18 0%, #0a1f44 50%, #091428 100%);
+      display: flex; flex-direction: column; align-items: center;
+      justify-content: flex-start; padding: 40px 20px 60px;
+      position: relative; overflow: hidden;
+    }
+
+    .bio-page::before {
+      content: '';
+      position: absolute; inset: 0;
+      background-image:
+        linear-gradient(rgba(29,111,216,0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(29,111,216,0.04) 1px, transparent 1px);
+      background-size: 36px 36px;
+      pointer-events: none;
+    }
+
+    .bio-page::after {
+      content: '';
+      position: absolute; top: -200px; left: 50%;
+      transform: translateX(-50%);
+      width: 700px; height: 700px;
+      background: radial-gradient(circle, rgba(29,111,216,0.12) 0%, transparent 65%);
+      pointer-events: none;
+    }
+
+    .bio-title {
+      font-family: 'Lora', serif;
+      font-size: 2rem; font-weight: 600; color: white;
+      text-align: center; margin-bottom: 8px;
+      position: relative; z-index: 1;
+    }
+
+    .bio-subtitle {
+      font-size: 0.9rem; color: rgba(255,255,255,0.5);
+      text-align: center; margin-bottom: 36px;
+      position: relative; z-index: 1;
+    }
+
+    /* SCAN MODE TABS */
+    .scan-tabs {
+      display: flex; gap: 8px; margin-bottom: 32px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 12px; padding: 5px;
+      position: relative; z-index: 1;
+    }
+
+    .scan-tab {
+      padding: 10px 22px; border-radius: 9px; border: none;
+      background: transparent; color: rgba(255,255,255,0.5);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.85rem; font-weight: 600; cursor: pointer;
+      transition: all 0.25s; display: flex; align-items: center; gap: 7px;
+    }
+
+    .scan-tab.active {
+      background: var(--blue); color: white;
+      box-shadow: 0 4px 14px rgba(29,111,216,0.4);
+    }
+
+    .scan-tab:hover:not(.active) { color: rgba(255,255,255,0.85); }
+
+    /* SCANNER CARD */
+    .scanner-card {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 20px; padding: 32px;
+      width: 100%; max-width: 540px;
+      position: relative; z-index: 1;
+      backdrop-filter: blur(10px);
+    }
+
+    /* SCAN VIEWPORT */
+    .scan-viewport {
+      width: 100%; aspect-ratio: 4/3;
+      background: #020810;
+      border-radius: 14px; overflow: hidden;
+      position: relative; margin-bottom: 24px;
+      border: 1px solid rgba(29,111,216,0.3);
+    }
+
+    /* FACE SCAN */
+    .face-scan-area {
+      width: 100%; height: 100%;
+      display: flex; align-items: center; justify-content: center;
+      position: relative;
+    }
+
+    .face-outline {
+      width: 180px; height: 220px;
+      border: 2px solid rgba(29,111,216,0.6);
+      border-radius: 50% 50% 45% 45%;
+      position: relative;
+      animation: faceIdle 3s ease-in-out infinite;
+    }
+
+    @keyframes faceIdle {
+      0%,100% { border-color: rgba(29,111,216,0.4); box-shadow: 0 0 0 0 rgba(29,111,216,0); }
+      50% { border-color: rgba(29,111,216,0.8); box-shadow: 0 0 20px rgba(29,111,216,0.2); }
+    }
+
+    .face-outline.scanning {
+      animation: faceScanning 0.6s ease-in-out infinite alternate;
+    }
+
+    @keyframes faceScanning {
+      from { border-color: #1d6fd8; box-shadow: 0 0 20px rgba(29,111,216,0.5); }
+      to { border-color: #4affc4; box-shadow: 0 0 30px rgba(74,255,196,0.4); }
+    }
+
+    .face-outline.success {
+      border-color: #4affc4 !important;
+      box-shadow: 0 0 30px rgba(74,255,196,0.5) !important;
+      animation: none;
+    }
+
+    /* Corner brackets */
+    .corner { position: absolute; width: 20px; height: 20px; border-color: var(--blue); border-style: solid; }
+    .corner-tl { top: 12px; left: 12px; border-width: 2px 0 0 2px; }
+    .corner-tr { top: 12px; right: 12px; border-width: 2px 2px 0 0; }
+    .corner-bl { bottom: 12px; left: 12px; border-width: 0 0 2px 2px; }
+    .corner-br { bottom: 12px; right: 12px; border-width: 0 2px 2px 0; }
+
+    /* SCAN LINE */
+    .scan-line {
+      position: absolute; left: 0; right: 0; height: 2px;
+      background: linear-gradient(90deg, transparent, var(--blue), #4affc4, var(--blue), transparent);
+      top: 0; display: none;
+      animation: scanMove 1.8s linear infinite;
+      box-shadow: 0 0 8px rgba(29,111,216,0.8);
+    }
+
+    .scan-line.active { display: block; }
+
+    @keyframes scanMove {
+      0% { top: 0%; }
+      100% { top: 100%; }
+    }
+
+    /* DATA POINTS — dots on face */
+    .face-dots {
+      position: absolute; inset: 0;
+      display: none;
+    }
+
+    .face-dots.active { display: block; }
+
+    .fdot {
+      position: absolute; width: 5px; height: 5px;
+      background: #4affc4; border-radius: 50%;
+      animation: dotPulse 1s ease-in-out infinite;
+    }
+
+    @keyframes dotPulse {
+      0%,100% { opacity: 0.3; transform: scale(0.8); }
+      50% { opacity: 1; transform: scale(1.2); }
+    }
+
+    /* EYE SCAN AREA */
+    .eye-scan-area {
+      width: 100%; height: 100%;
+      display: flex; align-items: center; justify-content: center;
+      position: relative;
+    }
+
+    .eye-outer {
+      width: 220px; height: 100px;
+      border: 2px solid rgba(29,111,216,0.5);
+      border-radius: 50%;
+      position: relative;
+      display: flex; align-items: center; justify-content: center;
+      animation: eyeIdle 3s ease-in-out infinite;
+    }
+
+    @keyframes eyeIdle {
+      0%,100%{ border-color: rgba(29,111,216,0.4); }
+      50% { border-color: rgba(29,111,216,0.9); }
+    }
+
+    .eye-outer.scanning { animation: eyeScanning 0.5s ease-in-out infinite alternate; }
+
+    @keyframes eyeScanning {
+      from { border-color: #1d6fd8; }
+      to { border-color: #4affc4; box-shadow: 0 0 20px rgba(74,255,196,0.4); }
+    }
+
+    .eye-outer.success { border-color: #4affc4 !important; box-shadow: 0 0 25px rgba(74,255,196,0.5) !important; animation: none; }
+
+    .eye-iris {
+      width: 70px; height: 70px; border-radius: 50%;
+      border: 2px solid rgba(29,111,216,0.6);
+      display: flex; align-items: center; justify-content: center;
+      position: relative;
+    }
+
+    .eye-pupil {
+      width: 28px; height: 28px; background: #1d6fd8;
+      border-radius: 50%;
+      transition: all 0.3s;
+    }
+
+    .eye-iris-rings {
+      position: absolute; inset: -4px;
+      border: 1px solid rgba(29,111,216,0.3); border-radius: 50%;
+    }
+
+    /* IRIS SCAN LINE */
+    .iris-scan-line {
+      position: absolute; left: 0; right: 0;
+      height: 1px; background: #4affc4;
+      top: 50%; display: none;
+      animation: irisMove 1.2s ease-in-out infinite;
+      box-shadow: 0 0 6px rgba(74,255,196,0.8);
+    }
+
+    .iris-scan-line.active { display: block; }
+
+    @keyframes irisMove {
+      0% { top: 5px; opacity: 1; }
+      100% { top: calc(100% - 5px); opacity: 0.3; }
+    }
+
+    /* FINGER SCAN AREA */
+    .finger-scan-area {
+      width: 100%; height: 100%;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 20px; position: relative;
+    }
+
+    .fingerprint-svg { width: 140px; height: 140px; }
+
+    .fp-ring {
+      fill: none; stroke: rgba(29,111,216,0.4); stroke-width: 1.5;
+      transition: stroke 0.3s;
+    }
+
+    .fp-ring.lit { stroke: #4affc4; }
+
+    .touch-pad {
+      width: 160px; height: 56px;
+      border: 2px dashed rgba(29,111,216,0.5);
+      border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; transition: all 0.2s; position: relative;
+      overflow: hidden;
+      font-size: 0.8rem; color: rgba(255,255,255,0.5); font-weight: 600;
+      gap: 8px;
+    }
+
+    .touch-pad:hover {
+      border-color: var(--blue);
+      background: rgba(29,111,216,0.08);
+      color: rgba(255,255,255,0.8);
+    }
+
+    .touch-pad.touching {
+      border-color: #4affc4;
+      background: rgba(74,255,196,0.08);
+      color: #4affc4;
+      animation: touchPulse 0.8s ease-in-out infinite;
+    }
+
+    @keyframes touchPulse {
+      0%,100% { box-shadow: 0 0 0 0 rgba(74,255,196,0); }
+      50% { box-shadow: 0 0 0 8px rgba(74,255,196,0.1); }
+    }
+
+    .touch-ripple {
+      position: absolute; width: 10px; height: 10px;
+      background: rgba(74,255,196,0.4); border-radius: 50%;
+      animation: rippleOut 1s ease-out forwards;
+    }
+
+    @keyframes rippleOut {
+      to { width: 200px; height: 200px; opacity: 0; margin: -95px; }
+    }
+
+    /* STATUS AREA */
+    .scan-status {
+      text-align: center; margin-bottom: 20px;
+    }
+
+    .status-text {
+      font-size: 0.92rem; font-weight: 600; color: rgba(255,255,255,0.8);
+      margin-bottom: 6px;
+    }
+
+    .status-bar-wrap {
+      height: 4px; background: rgba(255,255,255,0.08);
+      border-radius: 2px; overflow: hidden; margin-bottom: 6px;
+    }
+
+    .status-bar-fill {
+      height: 100%; width: 0%;
+      background: linear-gradient(90deg, var(--blue), #4affc4);
+      border-radius: 2px; transition: width 0.3s ease;
+    }
+
+    .status-sub { font-size: 0.75rem; color: rgba(255,255,255,0.35); }
+
+    /* SCAN BUTTON */
+    .scan-btn {
+      width: 100%; padding: 14px; border-radius: 12px; border: none;
+      background: var(--blue); color: white;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.95rem; font-weight: 700; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 10px;
+      transition: all 0.2s;
+    }
+
+    .scan-btn:hover { background: #1558b0; box-shadow: 0 6px 20px rgba(29,111,216,0.4); transform: translateY(-1px); }
+    .scan-btn:active { transform: translateY(0); }
+    .scan-btn:disabled { background: rgba(255,255,255,0.1); color: rgba(255,255,255,0.3); cursor: not-allowed; transform: none; box-shadow: none; }
+
+    /* HEALTH RESULT PANEL */
+    .health-result {
+      display: none; margin-top: 22px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(74,255,196,0.2);
+      border-radius: 14px; padding: 22px;
+      animation: fadeIn 0.5s ease;
+    }
+
+    .health-result.show { display: block; }
+
+    .result-title {
+      font-size: 0.85rem; font-weight: 700;
+      color: rgba(255,255,255,0.9); margin-bottom: 14px;
+      display: flex; align-items: center; gap: 8px;
+    }
+
+    .result-title::before {
+      content: ''; display: inline-block;
+      width: 8px; height: 8px; background: #4affc4;
+      border-radius: 50%;
+    }
+
+    .health-metrics {
+      display: grid; grid-template-columns: repeat(3,1fr); gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .metric {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 10px; padding: 12px;
+      text-align: center;
+    }
+
+    .metric-icon { font-size: 1.2rem; margin-bottom: 5px; }
+    .metric-val { font-size: 1.1rem; font-weight: 800; color: white; margin-bottom: 2px; }
+    .metric-label { font-size: 0.68rem; color: rgba(255,255,255,0.4); }
+    .metric-status { font-size: 0.7rem; font-weight: 600; margin-top: 3px; }
+    .metric-status.good { color: #4affc4; }
+    .metric-status.warn { color: #ffb547; }
+    .metric-status.bad { color: #ff5e7a; }
+
+    .result-note {
+      font-size: 0.78rem; color: rgba(255,255,255,0.5);
+      line-height: 1.6; padding: 10px 12px;
+      background: rgba(255,255,255,0.03);
+      border-radius: 8px; border-left: 2px solid var(--blue);
+    }
+
+    /* BACK LINK */
+    .bio-back {
+      position: relative; z-index: 1; margin-bottom: 18px;
+      display: flex; align-items: center; gap: 6px;
+      color: rgba(255,255,255,0.5); font-size: 0.82rem; font-weight: 500;
+      cursor: pointer; transition: color 0.2s;
+    }
+
+    .bio-back:hover { color: rgba(255,255,255,0.9); }
+  </style>
+
+  <div class="bio-page">
+
+    <div class="bio-back" onclick="goTo('signin')">
+      ← Back to Sign In
+    </div>
+
+    <div class="bio-title">🔬 Biometric Health Scanner</div>
+    <div class="bio-subtitle">Scan your face, eyes, or fingerprint to sign in and check your health</div>
+
+    <!-- Scan mode tabs -->
+    <div class="scan-tabs">
+      <button class="scan-tab active" id="tab-face" onclick="switchScan('face')">😊 Face Scan</button>
+      <button class="scan-tab" id="tab-eye" onclick="switchScan('eye')">👁 Eye Scan</button>
+      <button class="scan-tab" id="tab-finger" onclick="switchScan('finger')">👆 Finger Scan</button>
+    </div>
+
+    <!-- Scanner Card -->
+    <div class="scanner-card">
+
+      <!-- ======= FACE SCAN ======= -->
+      <div id="scan-face">
+        <div class="scan-viewport">
+          <div class="face-scan-area">
+            <!-- Corner brackets -->
+            <div class="corner corner-tl"></div>
+            <div class="corner corner-tr"></div>
+            <div class="corner corner-bl"></div>
+            <div class="corner corner-br"></div>
+
+            <!-- Scan line -->
+            <div class="scan-line" id="face-scanline"></div>
+
+            <!-- Face outline -->
+            <div class="face-outline" id="faceOutline">
+              <!-- Feature dots (hidden until scanning) -->
+              <div class="face-dots" id="faceDots">
+                <div class="fdot" style="top:25%;left:25%;animation-delay:0s"></div>
+                <div class="fdot" style="top:25%;right:25%;animation-delay:0.15s"></div>
+                <div class="fdot" style="top:40%;left:50%;transform:translateX(-50%);animation-delay:0.3s"></div>
+                <div class="fdot" style="top:55%;left:35%;animation-delay:0.1s"></div>
+                <div class="fdot" style="top:55%;right:35%;animation-delay:0.2s"></div>
+                <div class="fdot" style="top:68%;left:50%;transform:translateX(-50%);animation-delay:0.4s"></div>
+                <div class="fdot" style="top:10%;left:30%;animation-delay:0.05s"></div>
+                <div class="fdot" style="top:10%;right:30%;animation-delay:0.25s"></div>
+                <div class="fdot" style="top:35%;left:15%;animation-delay:0.35s"></div>
+                <div class="fdot" style="top:35%;right:15%;animation-delay:0.12s"></div>
+                <div class="fdot" style="top:80%;left:40%;animation-delay:0.18s"></div>
+                <div class="fdot" style="top:80%;right:40%;animation-delay:0.28s"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="scan-status">
+          <div class="status-text" id="face-status-text">Position your face in the frame</div>
+          <div class="status-bar-wrap"><div class="status-bar-fill" id="face-bar"></div></div>
+          <div class="status-sub" id="face-status-sub">Press "Start Face Scan" to begin</div>
+        </div>
+
+        <button class="scan-btn" id="face-btn" onclick="startFaceScan()">
+          <span>📷</span> Start Face Scan
+        </button>
+
+        <div class="health-result" id="face-result">
+          <div class="result-title">Face Health Analysis Complete</div>
+          <div class="health-metrics">
+            <div class="metric"><div class="metric-icon">❤️</div><div class="metric-val">72</div><div class="metric-label">Heart Rate</div><div class="metric-status good">Normal</div></div>
+            <div class="metric"><div class="metric-icon">🩸</div><div class="metric-val">98%</div><div class="metric-label">SpO2</div><div class="metric-status good">Healthy</div></div>
+            <div class="metric"><div class="metric-icon">😰</div><div class="metric-val">Low</div><div class="metric-label">Stress Level</div><div class="metric-status good">Relaxed</div></div>
+            <div class="metric"><div class="metric-icon">🌡</div><div class="metric-val">36.6°C</div><div class="metric-label">Temperature</div><div class="metric-status good">Normal</div></div>
+            <div class="metric"><div class="metric-icon">😴</div><div class="metric-val">Good</div><div class="metric-label">Fatigue</div><div class="metric-status good">Rested</div></div>
+            <div class="metric"><div class="metric-icon">🎨</div><div class="metric-val">Normal</div><div class="metric-label">Skin Tone</div><div class="metric-status good">Healthy</div></div>
+          </div>
+          <div class="result-note">✅ Face recognition successful. Identity verified. No visible health anomalies detected. Logging you into MediSense AI…</div>
+          <button class="scan-btn" style="margin-top:14px;" onclick="biometricLogin('Face')">Continue to MediSense AI →</button>
+        </div>
+      </div>
+
+      <!-- ======= EYE SCAN ======= -->
+      <div id="scan-eye" style="display:none;">
+        <div class="scan-viewport">
+          <div class="eye-scan-area">
+            <div class="corner corner-tl"></div>
+            <div class="corner corner-tr"></div>
+            <div class="corner corner-bl"></div>
+            <div class="corner corner-br"></div>
+
+            <div class="eye-outer" id="eyeOuter">
+              <div class="eye-iris">
+                <div class="eye-iris-rings"></div>
+                <div class="eye-pupil" id="eyePupil"></div>
+                <div class="iris-scan-line" id="iris-scanline"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="scan-status">
+          <div class="status-text" id="eye-status-text">Look directly at the camera</div>
+          <div class="status-bar-wrap"><div class="status-bar-fill" id="eye-bar"></div></div>
+          <div class="status-sub" id="eye-status-sub">Press "Start Eye Scan" to begin</div>
+        </div>
+
+        <button class="scan-btn" id="eye-btn" onclick="startEyeScan()">
+          <span>👁</span> Start Eye Scan
+        </button>
+
+        <div class="health-result" id="eye-result">
+          <div class="result-title">Iris & Eye Health Analysis Complete</div>
+          <div class="health-metrics">
+            <div class="metric"><div class="metric-icon">👁</div><div class="metric-val">20/20</div><div class="metric-label">Vision</div><div class="metric-status good">Excellent</div></div>
+            <div class="metric"><div class="metric-icon">💧</div><div class="metric-val">Normal</div><div class="metric-label">Eye Pressure</div><div class="metric-status good">Healthy</div></div>
+            <div class="metric"><div class="metric-icon">🔴</div><div class="metric-val">None</div><div class="metric-label">Redness</div><div class="metric-status good">Clear</div></div>
+            <div class="metric"><div class="metric-icon">🧬</div><div class="metric-val">Low</div><div class="metric-label">Inflammation</div><div class="metric-status good">Normal</div></div>
+            <div class="metric"><div class="metric-icon">😴</div><div class="metric-val">Mild</div><div class="metric-label">Eye Strain</div><div class="metric-status warn">Watch</div></div>
+            <div class="metric"><div class="metric-icon">🩺</div><div class="metric-val">Clear</div><div class="metric-label">Retina</div><div class="metric-status good">Healthy</div></div>
+          </div>
+          <div class="result-note">✅ Iris pattern recognized. Identity confirmed. Slight eye strain detected — consider reducing screen time. Logging you in…</div>
+          <button class="scan-btn" style="margin-top:14px;" onclick="biometricLogin('Eye')">Continue to MediSense AI →</button>
+        </div>
+      </div>
+
+      <!-- ======= FINGER SCAN ======= -->
+      <div id="scan-finger" style="display:none;">
+        <div class="scan-viewport">
+          <div class="finger-scan-area">
+            <div class="corner corner-tl"></div>
+            <div class="corner corner-tr"></div>
+            <div class="corner corner-bl"></div>
+            <div class="corner corner-br"></div>
+
+            <!-- Fingerprint SVG -->
+            <svg class="fingerprint-svg" id="fpSvg" viewBox="0 0 140 140" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <ellipse class="fp-ring" id="fp1" cx="70" cy="70" rx="62" ry="62"/>
+              <ellipse class="fp-ring" id="fp2" cx="70" cy="70" rx="53" ry="53"/>
+              <ellipse class="fp-ring" id="fp3" cx="70" cy="70" rx="44" ry="44"/>
+              <ellipse class="fp-ring" id="fp4" cx="70" cy="70" rx="35" ry="35"/>
+              <ellipse class="fp-ring" id="fp5" cx="70" cy="70" rx="26" ry="26"/>
+              <ellipse class="fp-ring" id="fp6" cx="70" cy="70" rx="17" ry="17"/>
+              <circle cx="70" cy="70" r="6" fill="rgba(29,111,216,0.4)"/>
+            </svg>
+
+            <!-- Touch pad -->
+            <div class="touch-pad" id="touchPad"
+              onmousedown="startFingerTouch(event)"
+              onmouseup="endFingerTouch()"
+              ontouchstart="startFingerTouch(event)"
+              ontouchend="endFingerTouch()">
+              <span>👆</span> Touch here
+            </div>
+          </div>
+        </div>
+
+        <div class="scan-status">
+          <div class="status-text" id="finger-status-text">Place your finger on the touch pad</div>
+          <div class="status-bar-wrap"><div class="status-bar-fill" id="finger-bar"></div></div>
+          <div class="status-sub" id="finger-status-sub">Hold for 3 seconds to scan</div>
+        </div>
+
+        <button class="scan-btn" id="finger-btn" onclick="startFingerScan()">
+          <span>👆</span> Start Finger Scan
+        </button>
+
+        <div class="health-result" id="finger-result">
+          <div class="result-title">Fingerprint & Pulse Health Analysis Complete</div>
+          <div class="health-metrics">
+            <div class="metric"><div class="metric-icon">💓</div><div class="metric-val">74 bpm</div><div class="metric-label">Pulse Rate</div><div class="metric-status good">Normal</div></div>
+            <div class="metric"><div class="metric-icon">🩸</div><div class="metric-val">120/80</div><div class="metric-label">Est. BP</div><div class="metric-status good">Healthy</div></div>
+            <div class="metric"><div class="metric-icon">🌡</div><div class="metric-val">36.7°C</div><div class="metric-label">Skin Temp</div><div class="metric-status good">Normal</div></div>
+            <div class="metric"><div class="metric-icon">💧</div><div class="metric-val">Good</div><div class="metric-label">Hydration</div><div class="metric-status good">Optimal</div></div>
+            <div class="metric"><div class="metric-icon">⚡</div><div class="metric-val">Normal</div><div class="metric-label">Circulation</div><div class="metric-status good">Healthy</div></div>
+            <div class="metric"><div class="metric-icon">🧬</div><div class="metric-val">Stable</div><div class="metric-label">Glucose Est.</div><div class="metric-status good">Normal</div></div>
+          </div>
+          <div class="result-note">✅ Fingerprint matched. Identity verified. All vitals within healthy range. Logging you into MediSense AI…</div>
+          <button class="scan-btn" style="margin-top:14px;" onclick="biometricLogin('Fingerprint')">Continue to MediSense AI →</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+  // ===================== BIOMETRIC SCANNER =====================
+  function switchScan(mode) {
+    ['face','eye','finger'].forEach(m => {
+      document.getElementById('scan-' + m).style.display = m === mode ? '' : 'none';
+      document.getElementById('tab-' + m).classList.toggle('active', m === mode);
+    });
+    resetAllScans();
+  }
+
+  function resetAllScans() {
+    // Reset face
+    stopCamera();
+    document.getElementById('face-bar').style.width = '0%';
+    document.getElementById('face-status-text').textContent = 'Click "Open Camera" to begin';
+    document.getElementById('face-status-sub').textContent = 'Your camera will be used for face detection only';
+    document.getElementById('face-result').classList.remove('show');
+
+    // Reset eye
+    document.getElementById('eyeOuter').className = 'eye-outer';
+    document.getElementById('iris-scanline').classList.remove('active');
+    document.getElementById('eye-bar').style.width = '0%';
+    document.getElementById('eye-status-text').textContent = 'Look directly at the camera';
+    document.getElementById('eye-status-sub').textContent = 'Press "Start Eye Scan" to begin';
+    document.getElementById('eye-btn').disabled = false;
+    document.getElementById('eye-btn').innerHTML = '<span>👁</span> Start Eye Scan';
+    document.getElementById('eye-result').classList.remove('show');
+
+    // Reset finger
+    document.getElementById('finger-bar').style.width = '0%';
+    document.getElementById('finger-status-text').textContent = 'Place your finger on the touch pad';
+    document.getElementById('finger-status-sub').textContent = 'Hold for 3 seconds to scan';
+    document.getElementById('finger-btn').disabled = false;
+    document.getElementById('finger-btn').innerHTML = '<span>👆</span> Start Finger Scan';
+    document.getElementById('finger-result').classList.remove('show');
+    document.getElementById('touchPad').classList.remove('touching');
+    ['fp1','fp2','fp3','fp4','fp5','fp6'].forEach(id => document.getElementById(id).classList.remove('lit'));
+  }
+
+  // ---- FACE SCAN (REAL CAMERA) ----
+  let cameraStream = null;
+  let faceDetectionLoop = null;
+  let faceApiLoaded = false;
+  let faceCurrentlyDetected = false;
+
+  async function loadFaceApi() {
+    if (faceApiLoaded) return true;
+    return new Promise((resolve) => {
+      const script = document.createElement('script');
+      script.src = 'https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js';
+      script.onload = async () => {
+        try {
+          const MODEL_URL = 'https://cdn.jsdelivr.net/npm/@vladmandic/face-api/model';
+          await faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL);
+          await faceapi.nets.faceLandmark68Net.loadFromUri(MODEL_URL);
+          faceApiLoaded = true;
+          resolve(true);
+        } catch(e) {
+          resolve(false);
+        }
+      };
+      script.onerror = () => resolve(false);
+      document.head.appendChild(script);
+    });
+  }
+
+  async function openCamera() {
+    const btn = document.getElementById('face-btn');
+    const statusText = document.getElementById('face-status-text');
+    const statusSub  = document.getElementById('face-status-sub');
+    const bar        = document.getElementById('face-bar');
+
+    // ── Check 1: API existence ──────────────────────────────
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      statusText.textContent = '⚠️ Camera not supported on this browser';
+      statusSub.textContent  = 'Try Chrome, Edge, or Firefox on desktop';
+      showCameraHelp('unsupported');
+      return;
+    }
+
+    // ── Check 2: HTTPS / secure context ────────────────────
+    if (location.protocol === 'file:') {
+      statusText.textContent = '⚠️ Cannot access camera from a local file';
+      statusSub.textContent  = 'See the instructions below to fix this';
+      showCameraHelp('file');
+      return;
+    }
+
+    btn.disabled = true;
+    btn.innerHTML = '<span>⏳</span> Starting camera…';
+    statusText.textContent = 'Requesting camera access…';
+    statusSub.textContent  = 'Please click "Allow" when the browser asks for permission';
+
+    try {
+      cameraStream = await navigator.mediaDevices.getUserMedia({
+        video: { width: { ideal: 480 }, height: { ideal: 360 }, facingMode: 'user' }
+      });
+
+      const video = document.getElementById('faceVideo');
+      video.srcObject = cameraStream;
+      await new Promise(r => video.onloadedmetadata = r);
+      video.play();
+      video.style.display = 'block';
+
+      document.getElementById('face-placeholder').style.display = 'none';
+      document.getElementById('face-help-box').style.display    = 'none';
+      document.getElementById('face-stop-btn').style.display    = '';
+      document.getElementById('face-scan-btn').style.display    = '';
+      btn.style.display = 'none';
+
+      statusText.textContent = 'Camera active — position your face in the frame';
+      statusSub.textContent  = 'Loading AI face detection…';
+      bar.style.width = '25%';
+
+      const loaded = await loadFaceApi();
+      if (loaded) {
+        statusSub.textContent = 'Face detection ready — look at the camera 😊';
+        bar.style.width = '45%';
+        startDetectionLoop();
+      } else {
+        statusText.textContent = 'Camera active ✓';
+        statusSub.textContent  = 'AI models unavailable — position your face and click Scan';
+        bar.style.width = '50%';
+      }
+
+    } catch(err) {
+      btn.disabled = false;
+      btn.innerHTML = '<span>📷</span> Open Camera';
+      bar.style.width = '0%';
+
+      if (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError') {
+        statusText.textContent = '⚠️ Camera permission was denied';
+        statusSub.textContent  = 'Click the camera icon in your browser address bar to allow access';
+        showCameraHelp('denied');
+      } else if (err.name === 'NotFoundError' || err.name === 'DevicesNotFoundError') {
+        statusText.textContent = '⚠️ No camera found on this device';
+        statusSub.textContent  = 'Please connect a webcam and try again';
+        showCameraHelp('nofound');
+      } else if (err.name === 'NotReadableError' || err.name === 'TrackStartError') {
+        statusText.textContent = '⚠️ Camera is in use by another app';
+        statusSub.textContent  = 'Close other apps using the camera (Zoom, Teams, etc.) and try again';
+        showCameraHelp('inuse');
+      } else {
+        statusText.textContent = '⚠️ Camera error: ' + err.name;
+        statusSub.textContent  = err.message || 'Unknown error. Try refreshing the page.';
+        showCameraHelp('other');
+      }
+    }
+  }
+
+  function showCameraHelp(type) {
+    const box = document.getElementById('face-help-box');
+    const msgs = {
+      file:        { icon: '📁', title: 'Open the file from a web server', steps: ['Option 1: Upload this HTML file to any website or hosting service', 'Option 2: Use VS Code → install "Live Server" extension → click "Go Live"', 'Option 3: In terminal run: python3 -m http.server 8080 then open http://localhost:8080', 'Camera requires HTTPS or localhost — it cannot work from file://'] },
+      denied:      { icon: '🔒', title: 'Allow camera permission', steps: ['Click the 🔒 or 📷 icon in the browser address bar', 'Select "Allow" next to Camera', 'Refresh the page and try again', 'Or go to: Settings → Privacy → Camera → allow your browser'] },
+      nofound:     { icon: '📷', title: 'No camera detected', steps: ['Make sure a webcam is connected to your device', 'Check Device Manager (Windows) or System Preferences (Mac)', 'Try a different USB port if using an external webcam', 'Restart your browser after connecting the camera'] },
+      inuse:       { icon: '🚫', title: 'Camera is busy', steps: ['Close Zoom, Teams, Google Meet, or any video app', 'Close other browser tabs that may be using the camera', 'Restart your browser completely', 'Then come back and try again'] },
+      unsupported: { icon: '🌐', title: 'Use a supported browser', steps: ['Download Google Chrome (recommended)', 'Or use Microsoft Edge or Mozilla Firefox', 'Safari on iOS 14.3+ also works', 'Internet Explorer does not support camera access'] },
+      other:       { icon: '🔧', title: 'Troubleshooting steps', steps: ['Refresh the page (Ctrl+R / Cmd+R)', 'Clear browser cache and cookies', 'Try opening in an Incognito / Private window', 'Try a different browser (Chrome works best)'] },
+    };
+    const m = msgs[type] || msgs.other;
+    box.innerHTML = `
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;">
+        <span style="font-size:1.4rem;">${m.icon}</span>
+        <strong style="color:white;font-size:0.88rem;">${m.title}</strong>
+      </div>
+      <ol style="padding-left:18px;display:flex;flex-direction:column;gap:7px;">
+        ${m.steps.map(s => `<li style="font-size:0.78rem;color:rgba(255,255,255,0.65);line-height:1.5;">${s}</li>`).join('')}
+      </ol>
+    `;
+    box.style.display = 'block';
+  }
+
+  function startDetectionLoop() {
+    const video = document.getElementById('faceVideo');
+    const canvas = document.getElementById('faceCanvas');
+    const ctx = canvas.getContext('2d');
+
+    faceDetectionLoop = setInterval(async () => {
+      if (!video.videoWidth) return;
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+
+      try {
+        const detections = await faceapi
+          .detectAllFaces(video, new faceapi.TinyFaceDetectorOptions({ inputSize: 224, scoreThreshold: 0.4 }))
+          .withFaceLandmarks();
+
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        if (detections.length > 0) {
+          faceCurrentlyDetected = true;
+          document.getElementById('face-detected-badge').style.display = '';
+          document.getElementById('face-notfound-badge').style.display = 'none';
+          document.getElementById('face-scan-btn').style.background = 'linear-gradient(135deg,#0f9e6e,#0a7a55)';
+          document.getElementById('face-status-text').textContent = '✓ Face detected — ready to scan!';
+          document.getElementById('face-status-sub').textContent = 'Click "Scan My Face" to run health analysis';
+          document.getElementById('face-bar').style.width = '70%';
+
+          detections.forEach(det => {
+            const box = det.detection.box;
+            // Draw glowing face box
+            ctx.strokeStyle = '#4affc4';
+            ctx.lineWidth = 2;
+            ctx.shadowColor = '#4affc4';
+            ctx.shadowBlur = 10;
+            ctx.strokeRect(box.x, box.y, box.width, box.height);
+            ctx.shadowBlur = 0;
+
+            // Draw corner accents
+            const cSize = 16;
+            ctx.strokeStyle = '#1d6fd8';
+            ctx.lineWidth = 3;
+            [[box.x, box.y, 1, 1],[box.x+box.width, box.y, -1, 1],[box.x, box.y+box.height, 1, -1],[box.x+box.width, box.y+box.height, -1, -1]].forEach(([x,y,dx,dy]) => {
+              ctx.beginPath(); ctx.moveTo(x, y + dy*cSize); ctx.lineTo(x, y); ctx.lineTo(x + dx*cSize, y); ctx.stroke();
+            });
+
+            // Draw landmarks
+            if (det.landmarks) {
+              const pts = det.landmarks.positions;
+              pts.forEach(pt => {
+                ctx.beginPath();
+                ctx.arc(pt.x, pt.y, 2, 0, 2 * Math.PI);
+                ctx.fillStyle = 'rgba(74,255,196,0.8)';
+                ctx.fill();
+              });
+            }
+          });
+        } else {
+          faceCurrentlyDetected = false;
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          document.getElementById('face-detected-badge').style.display = 'none';
+          document.getElementById('face-notfound-badge').style.display = '';
+          document.getElementById('face-status-text').textContent = 'No face detected — move closer';
+          document.getElementById('face-status-sub').textContent = 'Ensure good lighting and face the camera';
+        }
+      } catch(e) {}
+    }, 150);
+  }
+
+  function stopCamera() {
+    if (cameraStream) {
+      cameraStream.getTracks().forEach(t => t.stop());
+      cameraStream = null;
+    }
+    if (faceDetectionLoop) { clearInterval(faceDetectionLoop); faceDetectionLoop = null; }
+    const video = document.getElementById('faceVideo');
+    video.srcObject = null;
+    video.style.display = 'none';
+    document.getElementById('face-placeholder').style.display = 'flex';
+    document.getElementById('face-detected-badge').style.display = 'none';
+    document.getElementById('face-notfound-badge').style.display = 'none';
+    document.getElementById('face-stop-btn').style.display = 'none';
+    document.getElementById('face-scan-btn').style.display = 'none';
+    const btn = document.getElementById('face-btn');
+    btn.style.display = '';
+    btn.disabled = false;
+    btn.innerHTML = '<span>📷</span> Open Camera';
+    document.getElementById('face-bar').style.width = '0%';
+    document.getElementById('face-status-text').textContent = 'Click "Open Camera" to begin';
+    document.getElementById('face-status-sub').textContent = 'Your camera will be used for face detection only';
+    const canvas = document.getElementById('faceCanvas');
+    const ctx = canvas.getContext('2d');
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    faceCurrentlyDetected = false;
+  }
+
+  function startFaceScan() {
+    if (!cameraStream) { openCamera(); return; }
+
+    const scanBtn = document.getElementById('face-scan-btn');
+    scanBtn.disabled = true;
+    scanBtn.innerHTML = '<span>⏳</span> Analyzing…';
+
+    const scanline = document.getElementById('face-scanline');
+    const bar = document.getElementById('face-bar');
+    const statusText = document.getElementById('face-status-text');
+    const statusSub = document.getElementById('face-status-sub');
+
+    scanline.classList.add('active');
+
+    const steps = [
+      { pct: 55, text: 'Mapping facial landmarks…', sub: 'Analyzing 68 key biometric points' },
+      { pct: 68, text: 'Reading skin tone & texture…', sub: 'Checking for visible health markers' },
+      { pct: 78, text: 'Estimating heart rate…', sub: 'Detecting micro color variations (rPPG)' },
+      { pct: 88, text: 'Verifying identity…', sub: 'Matching facial biometric signature' },
+      { pct: 94, text: 'Analyzing stress & fatigue…', sub: 'Eye opening, micro-expression analysis' },
+      { pct: 100, text: 'Scan complete ✓', sub: 'Identity verified — health data ready!' },
+    ];
+
+    let i = 0;
+    const interval = setInterval(() => {
+      if (i < steps.length) {
+        bar.style.width = steps[i].pct + '%';
+        statusText.textContent = steps[i].text;
+        statusSub.textContent = steps[i].sub;
+        i++;
+      } else {
+        clearInterval(interval);
+        scanline.classList.remove('active');
+        stopCamera();
+        setTimeout(() => {
+          document.getElementById('face-result').classList.add('show');
+          document.getElementById('face-status-text').textContent = '✓ Analysis complete';
+          document.getElementById('face-bar').style.width = '100%';
+        }, 300);
+      }
+    }, 700);
+  }
+
+  // ---- EYE SCAN ----
+  function startEyeScan() {
+    const btn = document.getElementById('eye-btn');
+    btn.disabled = true;
+    btn.innerHTML = '<span>⏳</span> Scanning…';
+
+    const outer = document.getElementById('eyeOuter');
+    const irisLine = document.getElementById('iris-scanline');
+    const bar = document.getElementById('eye-bar');
+    const pupil = document.getElementById('eyePupil');
+    const statusText = document.getElementById('eye-status-text');
+    const statusSub = document.getElementById('eye-status-sub');
+
+    const steps = [
+      { pct: 20, text: 'Detecting eye…', sub: 'Locating iris position' },
+      { pct: 40, text: 'Scanning iris pattern…', sub: 'Mapping 256 iris features' },
+      { pct: 60, text: 'Analyzing retinal signals…', sub: 'Checking blood vessels & pressure' },
+      { pct: 80, text: 'Verifying identity…', sub: 'Matching iris signature' },
+      { pct: 100, text: 'Eye scan complete ✓', sub: 'Iris recognized & eye health analyzed' },
+    ];
+
+    outer.classList.add('scanning');
+    irisLine.classList.add('active');
+    pupil.style.background = '#4affc4';
+
+    let i = 0;
+    const interval = setInterval(() => {
+      if (i < steps.length) {
+        bar.style.width = steps[i].pct + '%';
+        statusText.textContent = steps[i].text;
+        statusSub.textContent = steps[i].sub;
+        i++;
+      } else {
+        clearInterval(interval);
+        outer.classList.remove('scanning');
+        outer.classList.add('success');
+        irisLine.classList.remove('active');
+        setTimeout(() => {
+          document.getElementById('eye-result').classList.add('show');
+        }, 400);
+      }
+    }, 700);
+  }
+
+  // ---- FINGER SCAN ----
+  let fingerInterval = null;
+  let fingerProgress = 0;
+
+  function startFingerScan() {
+    document.getElementById('finger-btn').disabled = true;
+    document.getElementById('finger-btn').innerHTML = '<span>⏳</span> Touch the pad to scan…';
+    document.getElementById('finger-status-text').textContent = 'Touch and hold the pad below';
+  }
+
+  function startFingerTouch(e) {
+    if (document.getElementById('finger-btn').disabled === false) return;
+    const pad = document.getElementById('touchPad');
+    pad.classList.add('touching');
+    pad.innerHTML = '<span>✋</span> Hold still…';
+
+    // Ripple effect
+    const ripple = document.createElement('div');
+    ripple.className = 'touch-ripple';
+    pad.appendChild(ripple);
+    setTimeout(() => ripple.remove(), 1000);
+
+    const bar = document.getElementById('finger-bar');
+    const statusText = document.getElementById('finger-status-text');
+    const statusSub = document.getElementById('finger-status-sub');
+    const rings = ['fp1','fp2','fp3','fp4','fp5','fp6'];
+
+    const steps = [
+      { pct: 18, text: 'Reading fingerprint…', sub: 'Capturing ridge patterns' },
+      { pct: 35, text: 'Detecting pulse…', sub: 'Measuring heart rate via fingertip' },
+      { pct: 52, text: 'Analyzing circulation…', sub: 'Checking blood flow & pressure' },
+      { pct: 68, text: 'Measuring skin temp…', sub: 'Thermal analysis in progress' },
+      { pct: 84, text: 'Verifying identity…', sub: 'Matching fingerprint signature' },
+      { pct: 100, text: 'Scan complete ✓', sub: 'Fingerprint verified & vitals ready' },
+    ];
+
+    let i = 0;
+    fingerInterval = setInterval(() => {
+      if (i < steps.length) {
+        bar.style.width = steps[i].pct + '%';
+        statusText.textContent = steps[i].text;
+        statusSub.textContent = steps[i].sub;
+        if (i < rings.length) document.getElementById(rings[i]).classList.add('lit');
+        i++;
+      } else {
+        clearInterval(fingerInterval);
+        pad.classList.remove('touching');
+        pad.innerHTML = '<span>✅</span> Scan complete!';
+        setTimeout(() => {
+          document.getElementById('finger-result').classList.add('show');
+        }, 400);
+      }
+    }, 500);
+  }
+
+  function endFingerTouch() {
+    const btn = document.getElementById('finger-btn');
+    const bar = document.getElementById('finger-bar');
+    if (fingerInterval && bar.style.width !== '100%') {
+      clearInterval(fingerInterval);
+      const pad = document.getElementById('touchPad');
+      pad.classList.remove('touching');
+      pad.innerHTML = '<span>👆</span> Touch here';
+      bar.style.width = '0%';
+      ['fp1','fp2','fp3','fp4','fp5','fp6'].forEach(id => document.getElementById(id).classList.remove('lit'));
+      document.getElementById('finger-status-text').textContent = 'Keep your finger on the pad';
+      document.getElementById('finger-status-sub').textContent = 'Do not lift until scan is complete';
+    }
+  }
+
+  function biometricLogin(method) {
+    currentUser = { first: 'Alex', last: 'Johnson', email: 'alex@medisense.ai' };
+    updateNav();
+    goHome();
+    showToast('🔬', `${method} scan successful!`, 'Welcome back, Alex! Identity verified.');
+  }
+</script>
+</script>
+
+<!-- ===================== PAGE: DISEASE LIBRARY ===================== -->
+<div class="page" id="page-disease">
+<style>
+  .dlib-hero {
+    background: linear-gradient(135deg, var(--navy) 0%, var(--navy-mid) 60%, #1a5095 100%);
+    padding: 48px 48px 36px;
+    position: relative; overflow: hidden;
+  }
+  .dlib-hero::before {
+    content:''; position:absolute; top:-80px; right:-80px;
+    width:400px; height:400px;
+    background:radial-gradient(circle,rgba(29,111,216,0.25) 0%,transparent 70%);
+    pointer-events:none;
+  }
+  .dlib-inner { max-width:1100px; margin:0 auto; position:relative; z-index:1; }
+  .dlib-title { font-family:'Lora',serif; font-size:2rem; font-weight:600; color:white; margin-bottom:8px; }
+  .dlib-sub { color:rgba(255,255,255,0.6); font-size:0.92rem; margin-bottom:24px; }
+
+  .dlib-search-wrap {
+    position:relative; max-width:520px;
+  }
+  .dlib-search-wrap svg {
+    position:absolute; left:14px; top:50%; transform:translateY(-50%); color:var(--text-muted); pointer-events:none;
+  }
+  .dlib-search {
+    width:100%; padding:13px 14px 13px 42px;
+    border:1px solid rgba(255,255,255,0.15); border-radius:10px;
+    background:rgba(255,255,255,0.1); backdrop-filter:blur(6px);
+    color:white; font-family:'Plus Jakarta Sans',sans-serif; font-size:0.92rem;
+    outline:none; transition:all 0.2s;
+  }
+  .dlib-search::placeholder { color:rgba(255,255,255,0.45); }
+  .dlib-search:focus { border-color:rgba(255,255,255,0.4); background:rgba(255,255,255,0.15); }
+
+  .dlib-cats {
+    display:flex; gap:8px; flex-wrap:wrap; margin-top:20px;
+  }
+  .dlib-cat {
+    padding:6px 16px; border-radius:100px;
+    border:1px solid rgba(255,255,255,0.18);
+    background:rgba(255,255,255,0.08);
+    color:rgba(255,255,255,0.7);
+    font-size:0.8rem; font-weight:600; cursor:pointer;
+    transition:all 0.2s; font-family:'Plus Jakarta Sans',sans-serif;
+  }
+  .dlib-cat:hover { background:rgba(255,255,255,0.15); color:white; }
+  .dlib-cat.active { background:var(--blue); border-color:var(--blue); color:white; }
+
+  .dlib-body { max-width:1100px; margin:0 auto; padding:32px 48px 80px; }
+
+  .dlib-count { font-size:0.82rem; color:var(--text-muted); margin-bottom:18px; }
+  .dlib-count span { color:var(--blue); font-weight:700; }
+
+  .disease-grid {
+    display:grid; grid-template-columns:repeat(3,1fr); gap:16px;
+  }
+
+  .disease-card {
+    background:white; border:1px solid var(--border); border-radius:14px;
+    padding:20px; cursor:pointer; transition:all 0.22s;
+    position:relative; overflow:hidden;
+  }
+  .disease-card:hover { border-color:var(--blue); box-shadow:var(--shadow); transform:translateY(-3px); }
+
+  .disease-card::before {
+    content:''; position:absolute; top:0; left:0; right:0; height:3px; border-radius:14px 14px 0 0;
+  }
+  .disease-card.sev-high::before { background:var(--danger); }
+  .disease-card.sev-medium::before { background:var(--warn); }
+  .disease-card.sev-low::before { background:var(--success); }
+
+  .dc-top { display:flex; align-items:flex-start; justify-content:space-between; margin-bottom:10px; gap:8px; }
+  .dc-icon { font-size:1.6rem; flex-shrink:0; }
+  .dc-sev {
+    font-size:0.68rem; font-weight:700; padding:3px 8px; border-radius:100px;
+    text-transform:uppercase; letter-spacing:0.05em; flex-shrink:0;
+  }
+  .sev-high .dc-sev { background:var(--danger-bg); color:var(--danger); }
+  .sev-medium .dc-sev { background:var(--warn-bg); color:var(--warn); }
+  .sev-low .dc-sev { background:var(--success-bg); color:var(--success); }
+
+  .dc-name { font-size:0.97rem; font-weight:700; color:var(--navy); margin-bottom:5px; }
+  .dc-category { font-size:0.72rem; font-weight:600; color:var(--blue); margin-bottom:8px; text-transform:uppercase; letter-spacing:0.06em; }
+  .dc-desc { font-size:0.8rem; color:var(--text-muted); line-height:1.6; margin-bottom:12px; }
+
+  .dc-symptoms { display:flex; flex-wrap:wrap; gap:5px; margin-bottom:12px; }
+  .dc-sym {
+    font-size:0.7rem; background:var(--sky2); border:1px solid var(--border);
+    color:var(--text-mid); border-radius:5px; padding:2px 8px;
+  }
+
+  .dc-more { font-size:0.78rem; color:var(--blue); font-weight:600; display:flex; align-items:center; gap:4px; }
+
+  /* ======= DISEASE DETAIL MODAL ======= */
+  .modal-overlay {
+    display:none; position:fixed; inset:0;
+    background:rgba(10,31,68,0.65); backdrop-filter:blur(4px);
+    z-index:500; align-items:center; justify-content:center; padding:20px;
+  }
+  .modal-overlay.open { display:flex; animation:fadeIn 0.25s ease; }
+
+  .modal-box {
+    background:white; border-radius:20px;
+    width:100%; max-width:680px; max-height:88vh;
+    overflow-y:auto; box-shadow:0 24px 60px rgba(10,31,68,0.25);
+    animation:slideUp 0.3s cubic-bezier(0.34,1.56,0.64,1);
+  }
+
+  @keyframes slideUp { from{opacity:0;transform:translateY(30px)} to{opacity:1;transform:translateY(0)} }
+
+  .modal-header {
+    padding:24px 28px 0; display:flex; align-items:flex-start; justify-content:space-between; gap:16px;
+  }
+
+  .modal-close {
+    width:34px; height:34px; border-radius:50%; border:1px solid var(--border);
+    background:white; cursor:pointer; display:flex; align-items:center; justify-content:center;
+    font-size:1.1rem; color:var(--text-muted); transition:all 0.2s; flex-shrink:0;
+  }
+  .modal-close:hover { background:var(--danger-bg); border-color:var(--danger); color:var(--danger); }
+
+  .modal-icon { font-size:2.6rem; margin-bottom:8px; }
+  .modal-name { font-family:'Lora',serif; font-size:1.5rem; font-weight:600; color:var(--navy); margin-bottom:4px; }
+  .modal-cat-row { display:flex; align-items:center; gap:10px; margin-bottom:16px; }
+  .modal-cat-badge { font-size:0.72rem; font-weight:700; color:var(--blue); background:var(--sky); padding:3px 10px; border-radius:100px; }
+  .modal-sev-badge { font-size:0.72rem; font-weight:700; padding:3px 10px; border-radius:100px; }
+
+  .modal-body { padding:0 28px 28px; }
+
+  .modal-section { margin-bottom:22px; }
+  .modal-section-title {
+    font-size:0.72rem; font-weight:700; text-transform:uppercase;
+    letter-spacing:0.08em; color:var(--navy); margin-bottom:10px;
+    display:flex; align-items:center; gap:8px;
+  }
+  .modal-section-title::after { content:''; flex:1; height:1px; background:var(--border); }
+
+  .modal-desc { font-size:0.88rem; color:var(--text-mid); line-height:1.75; }
+
+  .sym-tags { display:flex; flex-wrap:wrap; gap:7px; }
+  .sym-tag-modal {
+    display:flex; align-items:center; gap:6px;
+    background:var(--sky2); border:1px solid var(--border);
+    border-radius:8px; padding:6px 12px; font-size:0.82rem; color:var(--text-mid);
+  }
+  .sym-tag-modal .sym-dot { width:7px; height:7px; border-radius:50%; flex-shrink:0; }
+
+  /* MED CARDS */
+  .med-cards { display:flex; flex-direction:column; gap:10px; }
+  .med-card {
+    background:var(--off-white); border:1px solid var(--border);
+    border-radius:12px; padding:14px 16px;
+    display:flex; align-items:flex-start; gap:14px;
+  }
+  .med-icon {
+    width:40px; height:40px; border-radius:10px;
+    display:flex; align-items:center; justify-content:center;
+    font-size:1.1rem; flex-shrink:0;
+  }
+  .med-name { font-size:0.9rem; font-weight:700; color:var(--navy); margin-bottom:2px; }
+  .med-type { font-size:0.7rem; font-weight:600; color:var(--blue); text-transform:uppercase; letter-spacing:0.05em; margin-bottom:4px; }
+  .med-desc { font-size:0.78rem; color:var(--text-muted); line-height:1.55; }
+  .med-dose {
+    margin-top:6px; display:inline-flex; align-items:center; gap:5px;
+    background:white; border:1px solid var(--border);
+    border-radius:6px; padding:3px 9px; font-size:0.73rem; font-weight:600; color:var(--text-mid);
+  }
+
+  /* TIPS */
+  .tip-list { display:flex; flex-direction:column; gap:8px; }
+  .tip-item {
+    display:flex; align-items:flex-start; gap:10px;
+    background:var(--sky2); border:1px solid var(--border);
+    border-radius:9px; padding:10px 12px;
+    font-size:0.8rem; color:var(--text-mid); line-height:1.55;
+  }
+  .tip-icon { flex-shrink:0; font-size:1rem; }
+
+  /* WHEN TO SEE DOCTOR */
+  .warning-box {
+    background:var(--danger-bg); border:1px solid rgba(204,41,54,0.2);
+    border-radius:10px; padding:14px 16px;
+  }
+  .warning-box ul { padding-left:16px; display:flex; flex-direction:column; gap:5px; }
+  .warning-box li { font-size:0.8rem; color:#8b1520; line-height:1.5; }
+
+  .modal-footer {
+    padding:16px 28px; border-top:1px solid var(--border);
+    display:flex; gap:10px;
+  }
+  .modal-footer .btn-primary { flex:1; padding:12px; font-size:0.88rem; border-radius:10px; }
+  .modal-footer .btn-ghost { flex:1; padding:12px; font-size:0.88rem; border-radius:10px; }
+</style>
+
+<!-- Disease Detail Modal -->
+<div class="modal-overlay" id="diseaseModal" onclick="closeModalOutside(event)">
+  <div class="modal-box" id="modalBox">
+    <div class="modal-header">
+      <div>
+        <div class="modal-icon" id="m-icon"></div>
+        <div class="modal-name" id="m-name"></div>
+        <div class="modal-cat-row">
+          <span class="modal-cat-badge" id="m-cat"></span>
+          <span class="modal-sev-badge" id="m-sev"></span>
+        </div>
+      </div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-section">
+        <div class="modal-section-title">About This Condition</div>
+        <div class="modal-desc" id="m-desc"></div>
+      </div>
+      <div class="modal-section">
+        <div class="modal-section-title">Common Symptoms</div>
+        <div class="sym-tags" id="m-syms"></div>
+      </div>
+      <div class="modal-section">
+        <div class="modal-section-title">💊 Recommended Medications</div>
+        <div class="med-cards" id="m-meds"></div>
+        <div style="background:#fffbe6;border:1px solid #ffe58f;border-radius:8px;padding:10px 12px;margin-top:10px;font-size:0.74rem;color:#7a5f00;line-height:1.6;">
+          ⚠️ <strong>Always consult a licensed doctor</strong> before taking any medication. These are general recommendations only.
+        </div>
+      </div>
+      <div class="modal-section">
+        <div class="modal-section-title">🏠 Home Care Tips</div>
+        <div class="tip-list" id="m-tips"></div>
+      </div>
+      <div class="modal-section">
+        <div class="modal-section-title">🚨 When to See a Doctor Immediately</div>
+        <div class="warning-box"><ul id="m-warnings"></ul></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-ghost" onclick="closeModal()">← Back to Library</button>
+      <button class="btn-primary" onclick="goTo('home');closeModal()">Check My Symptoms →</button>
+    </div>
+  </div>
+</div>
+
+<!-- Hero -->
+<div class="dlib-hero">
+  <div class="dlib-inner">
+    <div class="hero-tag" style="margin-bottom:14px;"><span class="hero-tag-dot"></span> Medical Reference Library</div>
+    <div class="dlib-title">Disease & Condition Library</div>
+    <div class="dlib-sub">Browse conditions, understand symptoms, and learn about treatment options</div>
+    <div class="dlib-search-wrap">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input class="dlib-search" id="dlibSearch" type="text" placeholder="Search diseases, symptoms, medications…" oninput="filterDiseases()" />
+    </div>
+    <div class="dlib-cats" id="dlibCats">
+      <button class="dlib-cat active" onclick="filterByCategory('All',this)">All</button>
+      <button class="dlib-cat" onclick="filterByCategory('Respiratory',this)">🫁 Respiratory</button>
+      <button class="dlib-cat" onclick="filterByCategory('Infectious',this)">🦠 Infectious</button>
+      <button class="dlib-cat" onclick="filterByCategory('Cardiovascular',this)">❤️ Cardiovascular</button>
+      <button class="dlib-cat" onclick="filterByCategory('Neurological',this)">🧠 Neurological</button>
+      <button class="dlib-cat" onclick="filterByCategory('Digestive',this)">🫃 Digestive</button>
+      <button class="dlib-cat" onclick="filterByCategory('Metabolic',this)">🔬 Metabolic</button>
+      <button class="dlib-cat" onclick="filterByCategory('Skin',this)">🩹 Skin</button>
+    </div>
+  </div>
+</div>
+
+<!-- Body -->
+<div class="dlib-body">
+  <div class="dlib-count">Showing <span id="dlibCount">20</span> conditions</div>
+  <div class="disease-grid" id="diseaseGrid"></div>
+</div>
+
+<footer style="background:var(--navy);padding:28px 48px;margin-top:0;">
+  <div style="max-width:1100px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;">
+    <div>
+      <div style="font-size:1rem;font-weight:700;color:white;">Medi<span style="color:#6ab4ff;">Sense</span> AI</div>
+      <div style="font-size:0.73rem;color:rgba(255,255,255,0.35);margin-top:4px;">© 2026 MediSense AI. For informational use only.</div>
+    </div>
+    <ul style="display:flex;gap:20px;list-style:none;">
+      <li><a href="#" style="font-size:0.77rem;color:rgba(255,255,255,0.42);text-decoration:none;">Privacy Policy</a></li>
+      <li><a href="#" style="font-size:0.77rem;color:rgba(255,255,255,0.42);text-decoration:none;">Terms of Use</a></li>
+    </ul>
+  </div>
+</footer>
+</div>
+
+<script>
+// ===================== DISEASE DATABASE =====================
+const diseases = [
+  {
+    id:1, icon:'🤒', name:'Influenza (Flu)', category:'Infectious', severity:'high',
+    desc:'Influenza is a highly contagious viral respiratory illness caused by influenza viruses A and B. It spreads through respiratory droplets and can cause mild to severe illness, and at times can lead to death. Annual vaccination is the best prevention.',
+    symptoms:['Sudden fever (38–40°C)','Severe muscle aches','Chills & sweating','Intense headache','Dry cough','Sore throat','Fatigue & weakness','Loss of appetite'],
+    symptomColors:['#cc2936','#e07b00','#1d6fd8','#cc2936','#e07b00','#0f9e6e','#cc2936','#1d6fd8'],
+    meds:[
+      {icon:'💊', bg:'#fdf0f1', name:'Oseltamivir (Tamiflu)', type:'Antiviral', desc:'Reduces severity and duration of flu if taken within 48 hours of symptom onset.', dose:'75mg twice daily for 5 days'},
+      {icon:'🩺', bg:'#e6f7f2', name:'Paracetamol (Acetaminophen)', type:'Fever & Pain Relief', desc:'Reduces fever and relieves muscle pain. Safe for most adults and children.', dose:'500–1000mg every 4–6 hours (max 4g/day)'},
+      {icon:'💉', bg:'#f0f6ff', name:'Ibuprofen', type:'Anti-inflammatory', desc:'Reduces fever, pain and inflammation. Take with food to protect stomach lining.', dose:'400mg every 6–8 hours with food'},
+    ],
+    tips:['😴 Rest as much as possible — sleep is critical for recovery','💧 Drink at least 8–10 glasses of fluids (water, broth, herbal tea)','🌡 Monitor temperature every 4 hours','🏠 Stay home and avoid contact with others for at least 24hrs after fever breaks','🍯 Honey and warm water can soothe sore throat'],
+    warnings:['Temperature above 39.5°C (103°F) that doesn\'t respond to medication','Difficulty breathing or shortness of breath','Chest pain or pressure','Confusion or altered mental state','Severe or persistent vomiting']
+  },
+  {
+    id:2, icon:'🦠', name:'COVID-19', category:'Infectious', severity:'high',
+    desc:'COVID-19 is an infectious disease caused by the SARS-CoV-2 coronavirus. Most people experience mild to moderate symptoms, but some develop severe respiratory illness. Vaccination significantly reduces risk of severe disease.',
+    symptoms:['Fever or chills','Dry cough','Shortness of breath','Fatigue','Loss of taste/smell','Sore throat','Body aches','Headache','Nausea or diarrhea'],
+    symptomColors:['#cc2936','#e07b00','#cc2936','#cc2936','#9b59b6','#e07b00','#1d6fd8','#cc2936','#e07b00'],
+    meds:[
+      {icon:'💊', bg:'#fdf0f1', name:'Nirmatrelvir/Ritonavir (Paxlovid)', type:'Antiviral', desc:'For high-risk patients — must start within 5 days of symptom onset. Prescription required.', dose:'As prescribed by doctor'},
+      {icon:'🩺', bg:'#e6f7f2', name:'Paracetamol', type:'Fever & Pain Relief', desc:'Manages fever and body aches. Preferred over ibuprofen for COVID-19.', dose:'500–1000mg every 4–6 hours'},
+      {icon:'💧', bg:'#f0f6ff', name:'Oral Rehydration Salts (ORS)', type:'Supportive Care', desc:'Maintains hydration especially if experiencing diarrhea or high fever.', dose:'As needed based on fluid loss'},
+    ],
+    tips:['🏠 Isolate for at least 5 days from symptom onset','😷 Wear a mask when around others even at home','💧 Stay well hydrated — aim for 2–3 liters per day','📊 Monitor oxygen levels with a pulse oximeter if available','🌡 Track symptoms daily and note any worsening'],
+    warnings:['Blood oxygen level below 94% (use pulse oximeter)','Difficulty breathing or persistent chest pain','Lips or face turning bluish','Confusion or inability to stay awake','Symptoms that improve then suddenly worsen']
+  },
+  {
+    id:3, icon:'🤧', name:'Common Cold', category:'Respiratory', severity:'low',
+    desc:'The common cold is a viral infection of the upper respiratory tract, most commonly caused by rhinoviruses. It is one of the most frequent illnesses in humans, with adults averaging 2–3 colds per year. Usually resolves within 7–10 days.',
+    symptoms:['Runny or stuffy nose','Sneezing','Sore throat','Mild cough','Low-grade fever','Mild headache','Mild body aches','Watery eyes'],
+    symptomColors:['#1d6fd8','#e07b00','#0f9e6e','#e07b00','#cc2936','#1d6fd8','#e07b00','#1d6fd8'],
+    meds:[
+      {icon:'💊', bg:'#e6f7f2', name:'Paracetamol / Ibuprofen', type:'Symptom Relief', desc:'Relieves mild fever, sore throat, and body aches.', dose:'As directed on packaging'},
+      {icon:'🌿', bg:'#f0f6ff', name:'Decongestants (Pseudoephedrine)', type:'Nasal Congestion', desc:'Reduces nasal congestion and sinus pressure. Avoid in people with high blood pressure.', dose:'60mg every 4–6 hours (adults)'},
+      {icon:'🍯', bg:'#fffbe6', name:'Throat Lozenges / Honey', type:'Throat Relief', desc:'Soothes throat irritation and reduces coughing. Honey particularly effective for children over 1 year.', dose:'As needed'},
+    ],
+    tips:['💧 Stay hydrated — fluids thin mucus and ease congestion','🍲 Chicken soup has proven anti-inflammatory effects','😴 Get extra rest — your immune system needs energy','💨 Use a humidifier to keep air moist and ease breathing','🧴 Wash hands frequently to prevent spreading to others'],
+    warnings:['Fever above 38.5°C lasting more than 3 days','Symptoms lasting more than 10 days without improvement','Difficulty breathing or wheezing','Ear pain or sinus pain with thick yellow discharge','Severe sore throat without cold symptoms (possible strep)']
+  },
+  {
+    id:4, icon:'❤️', name:'Hypertension', category:'Cardiovascular', severity:'medium',
+    desc:'Hypertension (high blood pressure) is a chronic condition where the force of blood against artery walls is consistently too high. It often has no symptoms but significantly increases risk of heart attack, stroke, and kidney disease. Also known as "the silent killer."',
+    symptoms:['Often no symptoms','Morning headaches','Nosebleeds','Shortness of breath','Dizziness','Chest pain (severe)','Visual changes','Blood in urine (severe)'],
+    symptomColors:['#7a8fa8','#cc2936','#cc2936','#e07b00','#e07b00','#cc2936','#e07b00','#cc2936'],
+    meds:[
+      {icon:'💊', bg:'#fdf0f1', name:'Amlodipine', type:'Calcium Channel Blocker', desc:'Relaxes blood vessels to lower blood pressure. First-line treatment for most patients.', dose:'5–10mg once daily'},
+      {icon:'🩺', bg:'#f0f6ff', name:'Lisinopril / Enalapril', type:'ACE Inhibitor', desc:'Reduces blood pressure and protects kidneys. Especially beneficial in diabetic patients.', dose:'10–40mg once daily'},
+      {icon:'💉', bg:'#e6f7f2', name:'Hydrochlorothiazide', type:'Diuretic', desc:'Reduces fluid volume to lower blood pressure. Often used in combination with other medications.', dose:'12.5–25mg once daily'},
+    ],
+    tips:['🧂 Reduce salt intake to less than 5g (1 teaspoon) per day','🏃 Exercise at least 150 minutes of moderate activity per week','🚭 Quit smoking — nicotine raises blood pressure immediately','🧘 Practice stress management: meditation, deep breathing','⚖️ Maintain healthy weight — every 10kg lost reduces BP by 5–10mmHg'],
+    warnings:['Blood pressure reading above 180/120 mmHg','Severe headache with vision changes','Chest pain or difficulty breathing','Sudden numbness or weakness in face/arm/leg','Sudden confusion or difficulty speaking']
+  },
+  {
+    id:5, icon:'🩸', name:'Type 2 Diabetes', category:'Metabolic', severity:'medium',
+    desc:'Type 2 diabetes is a chronic condition affecting how the body processes blood sugar (glucose). It develops when cells become resistant to insulin or the pancreas doesn\'t produce enough. It can often be managed or reversed with lifestyle changes in early stages.',
+    symptoms:['Increased thirst','Frequent urination','Unexplained weight loss','Extreme fatigue','Blurred vision','Slow-healing wounds','Frequent infections','Tingling in hands/feet'],
+    symptomColors:['#1d6fd8','#1d6fd8','#e07b00','#cc2936','#e07b00','#cc2936','#e07b00','#9b59b6'],
+    meds:[
+      {icon:'💊', bg:'#e6f7f2', name:'Metformin', type:'Biguanide (First-line)', desc:'Reduces glucose production in liver and improves insulin sensitivity. Most widely prescribed diabetes medication.', dose:'500–2000mg daily with meals'},
+      {icon:'🩺', bg:'#f0f6ff', name:'Empagliflozin / Dapagliflozin', type:'SGLT2 Inhibitor', desc:'Removes excess glucose through urine. Also provides cardiovascular and kidney protection.', dose:'10–25mg once daily'},
+      {icon:'💉', bg:'#fdf0f1', name:'Insulin (if needed)', type:'Insulin Therapy', desc:'Required when oral medications are insufficient. Dosage highly individualized by physician.', dose:'As prescribed by endocrinologist'},
+    ],
+    tips:['🥗 Follow a low-glycemic diet — reduce refined carbs and sugars','🏃 30 minutes of walking daily significantly improves glucose control','📊 Monitor blood glucose levels regularly as advised','⚖️ Aim for 5–10% body weight reduction if overweight','💊 Never skip medications — consistent dosing is critical'],
+    warnings:['Blood sugar above 300 mg/dL or below 70 mg/dL','Symptoms of diabetic ketoacidosis: fruity breath, vomiting, confusion','Chest pain or shortness of breath','Foot wounds that are not healing','Sudden vision loss or changes']
+  },
+  {
+    id:6, icon:'🫁', name:'Asthma', category:'Respiratory', severity:'medium',
+    desc:'Asthma is a chronic condition where airways become inflamed and narrowed, causing wheezing, shortness of breath, chest tightness and coughing. It can be triggered by allergens, exercise, cold air, or respiratory infections. It is manageable with proper treatment.',
+    symptoms:['Wheezing','Shortness of breath','Chest tightness','Chronic cough (worse at night)','Coughing after exercise','Difficulty sleeping','Breathlessness during activity','Recurrent bronchitis'],
+    symptomColors:['#e07b00','#cc2936','#e07b00','#1d6fd8','#e07b00','#1d6fd8','#cc2936','#e07b00'],
+    meds:[
+      {icon:'💨', bg:'#f0f6ff', name:'Salbutamol (Ventolin) Inhaler', type:'Short-acting Bronchodilator', desc:'Quick-relief inhaler for acute symptoms. Opens airways within minutes. Always carry it with you.', dose:'1–2 puffs every 4–6 hours as needed'},
+      {icon:'🩺', bg:'#e6f7f2', name:'Fluticasone Inhaler', type:'Inhaled Corticosteroid', desc:'Daily controller medication that reduces airway inflammation. Does not provide immediate relief.', dose:'100–500mcg twice daily (as prescribed)'},
+      {icon:'💊', bg:'#fff5e6', name:'Montelukast (Singulair)', type:'Leukotriene Modifier', desc:'Reduces inflammation and allergy symptoms that trigger asthma. Taken as a daily pill.', dose:'10mg once daily at bedtime'},
+    ],
+    tips:['🚫 Identify and avoid your personal triggers (dust, pollen, pets, smoke)','🌬 Practice controlled breathing techniques: pursed lip breathing','🏠 Use air purifiers and keep home dust-free','📊 Use a peak flow meter to monitor breathing at home','💉 Get annual flu vaccine — respiratory infections worsen asthma'],
+    warnings:['Severe shortness of breath with no relief from inhaler','Lips or fingernails turning blue or gray','Very rapid breathing (more than 30 breaths/minute)','Difficulty talking due to breathlessness','Peak flow below 50% of personal best']
+  },
+  {
+    id:7, icon:'🧠', name:'Migraine', category:'Neurological', severity:'medium',
+    desc:'Migraine is a neurological condition characterized by recurring intense headaches, often on one side of the head, accompanied by nausea and sensitivity to light and sound. Episodes can last 4–72 hours and significantly impact quality of life.',
+    symptoms:['Severe throbbing headache (one side)','Nausea & vomiting','Light sensitivity (photophobia)','Sound sensitivity (phonophobia)','Visual aura (flashes, zigzag lines)','Neck stiffness','Dizziness','Fatigue before/after attack'],
+    symptomColors:['#cc2936','#e07b00','#9b59b6','#9b59b6','#9b59b6','#1d6fd8','#e07b00','#1d6fd8'],
+    meds:[
+      {icon:'💊', bg:'#fdf0f1', name:'Sumatriptan (Imigran)', type:'Triptan (Acute Treatment)', desc:'Specifically designed for migraine attacks. Most effective when taken at onset. Available as tablet, nasal spray, or injection.', dose:'50–100mg at onset, may repeat after 2hrs (max 300mg/day)'},
+      {icon:'🩺', bg:'#f0f6ff', name:'Ibuprofen / Naproxen', type:'NSAID', desc:'Effective for mild-moderate migraines, especially when taken early. Take with anti-nausea medication if needed.', dose:'400–600mg at onset with food'},
+      {icon:'💉', bg:'#e6f7f2', name:'Topiramate / Propranolol', type:'Preventive (if frequent)', desc:'Daily preventive medication for patients with 4+ migraines per month. Reduces frequency and severity.', dose:'As prescribed by neurologist'},
+    ],
+    tips:['🌑 Rest in a quiet, dark room during an attack','🥶 Apply cold or warm compress to head or neck','📓 Keep a migraine diary to identify your triggers (food, stress, sleep)','😴 Maintain consistent sleep schedule — irregular sleep is a major trigger','💧 Stay well hydrated — dehydration is a common trigger'],
+    warnings:['Worst headache of your life (thunderclap headache) — call 999/911','Headache with fever, stiff neck, rash','Headache after head injury','New severe headache after age 50','Headache with vision loss, confusion, or weakness in limbs']
+  },
+  {
+    id:8, icon:'🦠', name:'Urinary Tract Infection (UTI)', category:'Infectious', severity:'medium',
+    desc:'A urinary tract infection is a bacterial infection in any part of the urinary system — kidneys, ureters, bladder or urethra. Most UTIs involve the lower urinary tract (bladder and urethra) and are far more common in women. They are easily treatable with antibiotics.',
+    symptoms:['Burning sensation when urinating','Frequent urge to urinate','Cloudy or dark urine','Strong-smelling urine','Pelvic pain (women)','Blood in urine','Low-grade fever','Lower back pain'],
+    symptomColors:['#cc2936','#e07b00','#1d6fd8','#e07b00','#cc2936','#cc2936','#e07b00','#1d6fd8'],
+    meds:[
+      {icon:'💊', bg:'#e6f7f2', name:'Trimethoprim / Nitrofurantoin', type:'Antibiotic (First-line)', desc:'Most commonly prescribed antibiotics for uncomplicated UTIs. Complete the full course even if symptoms improve.', dose:'As prescribed — typically 3–7 days'},
+      {icon:'🩺', bg:'#fdf0f1', name:'Ciprofloxacin', type:'Fluoroquinolone Antibiotic', desc:'Used for more complicated UTIs or when first-line antibiotics are ineffective. Requires prescription.', dose:'250–500mg twice daily for 3–7 days'},
+      {icon:'🫐', bg:'#f0f6ff', name:'Cranberry Supplements', type:'Preventive Support', desc:'May help prevent recurrent UTIs by preventing bacteria from attaching to urinary tract walls. Not a treatment.', dose:'500mg daily (preventive only)'},
+    ],
+    tips:['💧 Drink 6–8 glasses of water daily to flush bacteria','🚿 Urinate immediately after sexual intercourse','🧻 Wipe front to back after using the toilet','👗 Wear breathable cotton underwear','🚫 Avoid holding urine — urinate when you feel the urge'],
+    warnings:['Fever above 38.5°C with chills','Severe flank or back pain (possible kidney infection)','Nausea and vomiting with UTI symptoms','Symptoms not improving after 2–3 days of antibiotics','Blood visible in urine (pink, red or brown)']
+  },
+  {
+    id:9, icon:'🫃', name:'Gastroenteritis', category:'Digestive', severity:'medium',
+    desc:'Gastroenteritis (stomach flu) is inflammation of the stomach and intestines, usually caused by viral or bacterial infection. Common causes include norovirus, rotavirus, and contaminated food or water. Usually resolves within a few days with supportive care.',
+    symptoms:['Nausea & vomiting','Diarrhea (watery)','Stomach cramps','Low-grade fever','Headache','Muscle aches','Loss of appetite','Dehydration signs'],
+    symptomColors:['#e07b00','#cc2936','#e07b00','#cc2936','#1d6fd8','#1d6fd8','#7a8fa8','#cc2936'],
+    meds:[
+      {icon:'💧', bg:'#f0f6ff', name:'Oral Rehydration Salts (ORS)', type:'Rehydration (Critical)', desc:'Most important treatment — replaces lost fluids and electrolytes. Available as sachets mixed with water.', dose:'After each loose stool: 200–400ml for adults'},
+      {icon:'🩺', bg:'#e6f7f2', name:'Loperamide (Imodium)', type:'Anti-diarrheal', desc:'Reduces frequency of diarrhea in adults. Do not use if you have bloody diarrhea or high fever.', dose:'4mg initially, then 2mg after each loose stool (max 16mg/day)'},
+      {icon:'💊', bg:'#fff5e6', name:'Ondansetron (Zofran)', type:'Anti-nausea', desc:'Reduces nausea and vomiting, helping you keep fluids down. Prescription required.', dose:'4–8mg every 8 hours as needed'},
+    ],
+    tips:['💧 Drink small sips of fluid frequently rather than large amounts','🍚 Follow BRAT diet when recovering: Bananas, Rice, Applesauce, Toast','🚫 Avoid dairy, fatty foods, caffeine and alcohol until fully recovered','🧼 Wash hands thoroughly — gastroenteritis spreads very easily','⏰ Gradually reintroduce normal foods as tolerance improves'],
+    warnings:['Signs of severe dehydration: no urination for 8+ hours, dry mouth, dizziness','Blood in stool or vomit','Fever above 39°C','Vomiting that prevents keeping any fluids down for 24 hours','Severe abdominal pain that is localized (not cramping)']
+  },
+  {
+    id:10, icon:'🩹', name:'Eczema (Atopic Dermatitis)', category:'Skin', severity:'low',
+    desc:'Eczema is a chronic inflammatory skin condition causing dry, itchy and inflamed skin. It commonly begins in childhood and may persist into adulthood. While not contagious, it can significantly affect quality of life. It often occurs alongside asthma and allergic rhinitis.',
+    symptoms:['Dry, sensitive skin','Intense itching (worse at night)','Red to brownish-gray patches','Small raised bumps','Thickened, cracked skin','Raw or swollen skin from scratching','Rash in skin folds','Scaly skin patches'],
+    symptomColors:['#e07b00','#cc2936','#cc2936','#e07b00','#e07b00','#cc2936','#1d6fd8','#e07b00'],
+    meds:[
+      {icon:'🧴', bg:'#f0f6ff', name:'Hydrocortisone Cream (1%)', type:'Mild Topical Corticosteroid', desc:'First-line treatment for mild eczema flares. Apply to affected areas only. Use for no more than 7 days on face.', dose:'Apply thin layer 1–2 times daily for up to 2 weeks'},
+      {icon:'🩺', bg:'#e6f7f2', name:'Tacrolimus Ointment (Protopic)', type:'Topical Calcineurin Inhibitor', desc:'Non-steroid option for sensitive areas like face. Suitable for long-term use.', dose:'Apply twice daily as directed by dermatologist'},
+      {icon:'💊', bg:'#fdf0f1', name:'Cetirizine / Loratadine', type:'Antihistamine', desc:'Reduces itching, especially helpful at night. Non-drowsy options available for daytime use.', dose:'10mg once daily (cetirizine), 10mg once daily (loratadine)'},
+    ],
+    tips:['🧴 Moisturize within 3 minutes after bathing to lock in moisture','🚿 Take short lukewarm showers — hot water worsens eczema','🧺 Use fragrance-free, hypoallergenic laundry detergent','🐾 Identify and avoid personal triggers: pets, dust mites, certain foods','👕 Wear soft cotton clothing and avoid wool or synthetic fabrics'],
+    warnings:['Signs of skin infection: yellow crusting, oozing, increased warmth','Fever alongside skin worsening','Eczema covering large areas of body rapidly','Skin that is not responding to prescribed treatments after 2 weeks','Eyelid involvement or eye symptoms']
+  },
+  {
+    id:11, icon:'🦷', name:'Dental Abscess', category:'Infectious', severity:'high',
+    desc:'A dental abscess is a pocket of pus caused by a bacterial infection in or around a tooth. It can cause severe pain and, if untreated, can spread to the jaw, neck, or even the brain. Immediate dental treatment is essential.',
+    symptoms:['Severe throbbing toothache','Sensitivity to hot/cold','Facial swelling','Swollen lymph nodes','Fever','Bad breath','Bitter taste in mouth','Difficulty opening mouth'],
+    symptomColors:['#cc2936','#e07b00','#cc2936','#e07b00','#cc2936','#1d6fd8','#e07b00','#cc2936'],
+    meds:[
+      {icon:'💊', bg:'#e6f7f2', name:'Amoxicillin', type:'Antibiotic', desc:'Most commonly prescribed antibiotic for dental infections. Treats the bacterial cause. Prescription required.', dose:'500mg three times daily for 5–7 days'},
+      {icon:'🩺', bg:'#fdf0f1', name:'Metronidazole (Flagyl)', type:'Antibiotic (Combined)', desc:'Often used with Amoxicillin for more effective coverage against dental bacteria.', dose:'400mg three times daily for 5–7 days'},
+      {icon:'🌿', bg:'#fff5e6', name:'Ibuprofen + Paracetamol', type:'Pain Management', desc:'Alternating ibuprofen and paracetamol provides better pain control than either alone.', dose:'Ibuprofen 400mg & Paracetamol 1g alternated every 3 hours'},
+    ],
+    tips:['🦷 See a dentist URGENTLY — antibiotics help but do not cure an abscess','🧊 Apply a cold compress to reduce swelling (15 min on, 15 min off)','🌊 Rinse with warm salt water (1/2 tsp salt in 8oz water) every few hours','🚫 Avoid very hot, cold or sweet foods and drinks','💊 Take the full course of antibiotics even if pain improves'],
+    warnings:['Swelling spreading to your eye, neck or floor of mouth','Difficulty swallowing or breathing','High fever (above 38.5°C)','Feeling generally very unwell (sepsis risk)','These are medical emergencies — call 999/911 immediately']
+  },
+  {
+    id:12, icon:'🔴', name:'Anemia (Iron Deficiency)', category:'Metabolic', severity:'medium',
+    desc:'Iron deficiency anemia is the most common type of anemia, occurring when the body doesn\'t have enough iron to produce adequate hemoglobin — the protein in red blood cells that carries oxygen. It develops gradually and can significantly impact energy levels.',
+    symptoms:['Extreme fatigue & weakness','Pale or yellowish skin','Shortness of breath','Dizziness or lightheadedness','Cold hands and feet','Headaches','Brittle nails','Chest pain (severe)','Unusual cravings (pica)'],
+    symptomColors:['#cc2936','#e07b00','#cc2936','#e07b00','#1d6fd8','#1d6fd8','#e07b00','#cc2936','#9b59b6'],
+    meds:[
+      {icon:'💊', bg:'#fff5e6', name:'Ferrous Sulfate', type:'Iron Supplement', desc:'Standard iron replacement therapy. Take on empty stomach for best absorption. May cause dark stools.', dose:'200mg (65mg elemental iron) once to twice daily'},
+      {icon:'🍊', bg:'#f0f6ff', name:'Vitamin C (Ascorbic Acid)', type:'Absorption Enhancer', desc:'Take alongside iron supplements to significantly enhance iron absorption in the gut.', dose:'250–500mg with each iron dose'},
+      {icon:'💉', bg:'#e6f7f2', name:'IV Iron Infusion', type:'For Severe Cases', desc:'Used when oral iron is not tolerated or insufficient. Administered in clinic or hospital.', dose:'As prescribed — typically one or more infusions'},
+    ],
+    tips:['🥩 Eat iron-rich foods: red meat, spinach, lentils, fortified cereals','🍊 Pair iron-rich foods with Vitamin C (oranges, peppers, kiwi)','🚫 Avoid coffee, tea and calcium-rich foods within 1 hour of iron supplements','🧑‍⚕️ Get follow-up blood test after 4 weeks of treatment','🔍 Investigate the underlying cause — especially in men or post-menopausal women'],
+    warnings:['Chest pain or shortness of breath at rest','Heart palpitations or very fast heartbeat','Fainting episodes','Hemoglobin below 7 g/dL (requires hospital evaluation)','Any rectal bleeding or black tarry stools (source of blood loss)']
+  }
+];
+
+let activeCategory = 'All';
+let activeSearch = '';
+
+function renderDiseases() {
+  const grid = document.getElementById('diseaseGrid');
+  const filtered = diseases.filter(d => {
+    const matchCat = activeCategory === 'All' || d.category === activeCategory;
+    const q = activeSearch.toLowerCase();
+    const matchSearch = !q ||
+      d.name.toLowerCase().includes(q) ||
+      d.category.toLowerCase().includes(q) ||
+      d.symptoms.some(s => s.toLowerCase().includes(q)) ||
+      d.meds.some(m => m.name.toLowerCase().includes(q));
+    return matchCat && matchSearch;
+  });
+
+  document.getElementById('dlibCount').textContent = filtered.length;
+
+  if (filtered.length === 0) {
+    grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:60px 20px;color:var(--text-muted);">
+      <div style="font-size:2.5rem;margin-bottom:12px;">🔍</div>
+      <div style="font-size:1rem;font-weight:600;color:var(--navy);margin-bottom:6px;">No conditions found</div>
+      <div style="font-size:0.85rem;">Try a different search term or category</div>
+    </div>`;
+    return;
+  }
+
+  grid.innerHTML = filtered.map(d => `
+    <div class="disease-card sev-${d.severity}" onclick="openDisease(${d.id})">
+      <div class="dc-top">
+        <span class="dc-icon">${d.icon}</span>
+        <span class="dc-sev">${d.severity === 'high' ? 'High Risk' : d.severity === 'medium' ? 'Moderate' : 'Mild'}</span>
+      </div>
+      <div class="dc-name">${d.name}</div>
+      <div class="dc-category">${d.category}</div>
+      <div class="dc-desc">${d.desc.substring(0, 100)}…</div>
+      <div class="dc-symptoms">
+        ${d.symptoms.slice(0,4).map(s => `<span class="dc-sym">${s}</span>`).join('')}
+        ${d.symptoms.length > 4 ? `<span class="dc-sym">+${d.symptoms.length-4} more</span>` : ''}
+      </div>
+      <div class="dc-more">View details & medications →</div>
+    </div>
+  `).join('');
+}
+
+function filterDiseases() {
+  activeSearch = document.getElementById('dlibSearch').value;
+  renderDiseases();
+}
+
+function filterByCategory(cat, btn) {
+  activeCategory = cat;
+  document.querySelectorAll('.dlib-cat').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderDiseases();
+}
+
+function openDisease(id) {
+  const d = diseases.find(x => x.id === id);
+  if (!d) return;
+
+  document.getElementById('m-icon').textContent = d.icon;
+  document.getElementById('m-name').textContent = d.name;
+  document.getElementById('m-cat').textContent = d.category;
+
+  const sevEl = document.getElementById('m-sev');
+  const sevMap = { high: { text:'High Risk', bg:'var(--danger-bg)', color:'var(--danger)' }, medium: { text:'Moderate Risk', bg:'var(--warn-bg)', color:'var(--warn)' }, low: { text:'Mild Condition', bg:'var(--success-bg)', color:'var(--success)' } };
+  const sev = sevMap[d.severity];
+  sevEl.textContent = sev.text;
+  sevEl.style.background = sev.bg;
+  sevEl.style.color = sev.color;
+
+  document.getElementById('m-desc').textContent = d.desc;
+
+  // Symptoms
+  document.getElementById('m-syms').innerHTML = d.symptoms.map((s,i) => `
+    <span class="sym-tag-modal">
+      <span class="sym-dot" style="background:${d.symptomColors[i] || '#1d6fd8'}"></span>
+      ${s}
+    </span>
+  `).join('');
+
+  // Medications
+  document.getElementById('m-meds').innerHTML = d.meds.map(m => `
+    <div class="med-card">
+      <div class="med-icon" style="background:${m.bg};">${m.icon}</div>
+      <div style="flex:1;">
+        <div class="med-name">${m.name}</div>
+        <div class="med-type">${m.type}</div>
+        <div class="med-desc">${m.desc}</div>
+        <div class="med-dose">💊 Dosage: ${m.dose}</div>
+      </div>
+    </div>
+  `).join('');
+
+  // Tips
+  document.getElementById('m-tips').innerHTML = d.tips.map(t => `
+    <div class="tip-item"><span class="tip-icon">${t.split(' ')[0]}</span><span>${t.substring(t.indexOf(' ')+1)}</span></div>
+  `).join('');
+
+  // Warnings
+  document.getElementById('m-warnings').innerHTML = d.warnings.map(w => `<li>${w}</li>`).join('');
+
+  const modal = document.getElementById('diseaseModal');
+  modal.classList.add('open');
+  document.getElementById('modalBox').scrollTop = 0;
+  document.body.style.overflow = 'hidden';
+}
+
+function closeModal() {
+  document.getElementById('diseaseModal').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+function closeModalOutside(e) {
+  if (e.target === document.getElementById('diseaseModal')) closeModal();
+}
+
+// Render when page becomes active
+const origGoTo = goTo;
+window.goTo = function(page) {
+  origGoTo(page);
+  if (page === 'disease') renderDiseases();
+};
+
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+</script>
+</body>
+</html>
